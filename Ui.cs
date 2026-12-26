@@ -4,8 +4,8 @@ namespace HoverPrice;
 // Resolve saved messages at paint time so existing status and scan counts switch too.
 internal readonly record struct MessageText(string Tr,string En)
 {
-    public string Value=>(Ui.English?En:Tr)??"";
-    public MessageText With(string value)=>new(string.Format(Tr,value),string.Format(En,value));
+    public string Value=>Shortcuts.Expand((Ui.English?En:Tr)??"");
+    public MessageText With(string value)=>new(Tr.Replace("{0}",value),En.Replace("{0}",value));
 }
 
 internal static class Ui
@@ -38,7 +38,7 @@ internal static class Ui
     internal static string ShiftHint=>English?"In Ange, scroll with Shift. Release to refresh.":"Ange’de Shift ile kaydır, yenilemek için bırak.";
     internal static string SearchHelp=>English?"Search by name. Middle-click to refresh Ange.":"İngilizce eşya adıyla ara. Ange’de orta tıkla yenile.";
     internal static string Disclaimer=>English?"Independent tool  ·  Not endorsed by Grinding Gear Games":"Bağımsız araç  ·  Grinding Gear Games onayı yoktur.";
-    internal static string Hotkeys=>English?"F7 to scan. F8 to clear.":"F7 ile tara. F8 ile temizle.";
+    internal static string Hotkeys=>Shortcuts.Expand(English?"{scan} to scan. {clear} to clear.":"{scan} ile tara. {clear} ile temizle.");
     internal static string Cached=>English?"Offline. Showing the last saved prices.":"Bağlanılamadı. Son kayıt gösteriliyor.";
     internal static string Retry=>English?"No prices available. Try again in 5 minutes.":"Fiyat alınamadı. 5 dk sonra tekrar dene.";
     internal static string ScreenFilter=>English?"Screenshot":"Ekran görüntüsü";
@@ -65,17 +65,17 @@ internal static class Ui
     internal static string NotFound=>English?"Price unavailable":"Fiyat bulunamadı";
     internal static string CheckExchange=>English?"Check the Currency Exchange.":"Currency Exchange üzerinden kontrol et.";
     internal static string NoData=>English?"No data":"Veri yok";
-    internal static readonly MessageText Switch=new("F7 için oyun penceresine geç","Switch to PoE 2 to use F7");
+    internal static readonly MessageText Switch=new("{scan} için oyun penceresine geç","Switch to PoE 2 to use {scan}");
     internal static readonly MessageText KeyBusy=new("{0} başka bir uygulamada kullanımda.","{0} is in use by another app.");
-    internal static readonly MessageText ScanReady=new("Hazır · F7 ile tara","Ready · Press F7 to scan");
+    internal static readonly MessageText ScanReady=new("Hazır · {scan} ile tara","Ready · Press {scan} to scan");
     internal static readonly MessageText Cleared=new("Kartlar temizlendi.","Prices cleared.");
     internal static readonly MessageText Scanning=new("Eşyalar tanınıyor…","Identifying items…");
     internal static readonly MessageText Miss=new("Eşleşme yok. Paneli açıp yeniden tara.","No matches. Open a panel and scan again.");
     internal static readonly MessageText LastScan=new("Son tarama   ·   {0}","Last scan   ·   {0}");
-    internal static readonly MessageText MouseError=new("Mouse algılanamadı. F8 ile temizle.","Mouse unavailable. Press F8 to clear.");
+    internal static readonly MessageText MouseError=new("Mouse algılanamadı. {clear} ile temizle.","Mouse unavailable. Press {clear} to clear.");
     internal static readonly MessageText CaptureError=new("Görüntü alınamadı. Windowed Fullscreen dene.","Capture failed. Try Windowed Fullscreen.");
-    internal static readonly MessageText RetryScan=new("Eşleşme yok. Paneli açıp tekrar F7’ye bas.","No matches. Open the panel and press F7.");
-    internal static readonly MessageText Summary=new("{0}   ·   F8  Temizle","{0}   ·   F8  Clear");
+    internal static readonly MessageText RetryScan=new("Eşleşme yok. Tekrar tara · {scan}","No matches. Scan again · {scan}");
+    internal static readonly MessageText Summary=new("{0}   ·   {clear}","{0}   ·   {clear}");
     internal static readonly MessageText Reading=new("Görüntü yerel olarak okunuyor…","Reading screenshot locally…");
     internal static readonly MessageText EmptyImage=new("Bu görüntüde eşleşme bulunamadı.","No matches in this screenshot.");
     internal static readonly MessageText Preview=new("Önizleme   ·   {0}","Preview   ·   {0}");

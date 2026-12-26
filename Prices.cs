@@ -38,6 +38,7 @@ sealed class Prices
     internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"HoverPrice");
     static readonly JsonSerializerOptions json=new(){MaxDepth=32};
     readonly string root;
+    internal string Folder=>root;
     public Prices(string? folder=null){root=folder??Root;}
     string FileFor(string league)=>Path.Combine(root,"exchange-v3-"+Array.IndexOf(Leagues,league)+".json");
     public bool LoadEnglish()
@@ -106,7 +107,7 @@ sealed class Prices
             string url="https://poe.ninja/poe2/api/economy/exchange/current/overview?league="+Uri.EscapeDataString(league)+"&type="+group;
             string path=Path.Combine(root,"http",Array.IndexOf(Leagues,league)+"-"+group);
             using var req=new HttpRequestMessage(HttpMethod.Get,url);
-            req.Headers.UserAgent.ParseAdd("HoverPrice/1.3 (personal Windows client; PoE2 economy)");
+            req.Headers.UserAgent.ParseAdd("HoverPrice/"+Updates.Current[1..]+" (personal Windows client; PoE2 economy)");
             if(File.Exists(path+".etag")&&File.Exists(path+".data")&&EntityTagHeaderValue.TryParse(await File.ReadAllTextAsync(path+".etag",token),out var tag))req.Headers.IfNoneMatch.Add(tag);
             using var response=await http.SendAsync(req,token);
             byte[] bytes;

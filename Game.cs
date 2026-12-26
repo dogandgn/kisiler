@@ -12,7 +12,15 @@ internal static class Game
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint mod,uint key);
     [DllImport("user32.dll")] internal static extern bool UnregisterHotKey(IntPtr h,int id);
     [DllImport("dwmapi.dll")] internal static extern int DwmFlush();
-    internal static bool Register(IntPtr h,Keys key)=>RegisterHotKey(h,(int)key,0x4000,(uint)key);
+    internal const int ScanId=0x1201,ClearId=0x1202;
+    internal static bool Register(IntPtr h,Keys key)=>Register(h,(int)key,key);
+    internal static bool Register(IntPtr h,int id,Keys keys){
+        uint mask=0x4000;
+        if(keys.HasFlag(Keys.Alt))mask|=1;
+        if(keys.HasFlag(Keys.Control))mask|=2;
+        if(keys.HasFlag(Keys.Shift))mask|=4;
+        return RegisterHotKey(h,id,mask,(uint)(keys&Keys.KeyCode));
+    }
     internal static IntPtr Focused()
     {
         var h=GetForegroundWindow(); if(h==IntPtr.Zero)return IntPtr.Zero;
@@ -26,7 +34,7 @@ internal static class Game
         if(!GetClientRect(h,out Rectangle box)||!ClientToScreen(h,ref origin))return Rectangle.Empty;
         return new(origin,box.Size);
     }
-    // One frame for an explicit F7, Shift-scroll gesture or bound mouse button press.
+    // One frame for an explicit scan shortcut, Shift-scroll gesture or bound mouse button press.
     internal static Bitmap CaptureOnce(IntPtr h,Rectangle box)
     {
         if(box.Width<500||box.Height<300||box.Width>10000||box.Height>5000||box.Width*(long)box.Height>40000000)throw new InvalidOperationException();

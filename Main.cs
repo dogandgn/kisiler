@@ -3,15 +3,21 @@ namespace HoverPrice;
 
 internal static class Program
 {
-    [STAThread] static void Main()
+    [STAThread] static int Main(string[] args)
     {
+        if(args.FirstOrDefault()=="--apply"){
+            try{return UpdateInstall.Apply(args);}catch{return 5;}
+        }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Ui.English=new Prices().LoadEnglish();
         using var singleton=new Mutex(true,"Local\\HoverPrice.PoE2.v1",out bool fresh);
-        if(!fresh){MessageBox.Show(Ui.AlreadyOpen,"HoverPrice");return;}
-        Application.Run(new Dashboard());
+        if(!fresh){MessageBox.Show(Ui.AlreadyOpen,"HoverPrice");return 1;}
+        var window=new Dashboard();
+        window.Shown+=(_,_)=>UpdateInstall.Ready(args);
+        Application.Run(window);
+        return 0;
     }
 }
 internal sealed class ActionButton:Button
@@ -96,7 +102,7 @@ sealed partial class Dashboard:Form
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal MessageText Status { get; set; }=Ui.Switch;
     internal string Feedback=>Offline?(data.Items.Count>0?Ui.Cached:Ui.Retry):"";
-    bool scanning,reg7,reg8,active;
+    bool scanning,scanRegistered,clearRegistered,active;
     long messageUntil,registerNext,refreshDue,allowReload;
     MessageText lastNote,lastResult;
     IntPtr lastGame;
@@ -109,12 +115,14 @@ sealed partial class Dashboard:Form
         test=testMode;prices=storage??new();
         Ui.English=prices.LoadEnglish();
         AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.FixedSingle;
-        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text="HoverPrice 1.3   ·   PoE 2";KeyPreview=true;
+        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text="HoverPrice "+Updates.Current[1..]+"   ·   PoE 2";KeyPreview=true;
         if(!testMode){using var icon=Vision.Resource("price.ico");Icon=new Icon(icon);}
         BackColor=Bg;ForeColor=Ink;DoubleBuffered=true;
         data=prices.Load(prices.Current());
         League.SelectedIndex=Array.IndexOf(Prices.Leagues,data.League);
         Controls.AddRange([League,Reload,Import,PlayButton,Search,Turkish,English]);
+        Shortcuts.Current=Shortcuts.Load(prices.Folder);
+        SetupUpdates();
         Turkish.Click+=(_,_)=>SetLanguage(false);
         English.Click+=(_,_)=>SetLanguage(true);
         Book.Mode=testMode?UnitMode.Auto:prices.LoadMode();
@@ -151,6 +159,7 @@ sealed partial class Dashboard:Form
     void SetLanguage(bool english,bool save=true)
     {
         Ui.English=english;
+        LocalizeSettings();
         if(save)prices.SaveEnglish(english);
         Turkish.Primary=!english;English.Primary=english;
         Turkish.AccessibleDescription=English.AccessibleDescription=english?"Current language, English":"Seçili dil, Türkçe";
@@ -169,6 +178,7 @@ sealed partial class Dashboard:Form
         int S(int x)=>(int)Math.Round(x*d);
         int h=592;
         ClientSize=new(S(width),S(h));
+        SettingsButton.SetBounds(S(25),S(width<410?10:15),S(width<410?79:90),S(28));
         Turkish.SetBounds(S(width-100),S(15),S(36),S(28));
         English.SetBounds(S(width-62),S(15),S(38),S(28));
         League.Font=Style.Font((width<400?12:14)*d);
@@ -187,6 +197,7 @@ sealed partial class Dashboard:Form
     protected override void OnHandleDestroyed(EventArgs e){Unregister();base.OnHandleDestroyed(e);}
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        updateCheck?.Cancel();
         timer.Stop();request?.Cancel();Clear();Unregister();tip.Dispose();badges.Dispose();timer.Dispose();base.OnFormClosing(e);
     }
     protected override void OnPaint(PaintEventArgs e)
@@ -195,8 +206,7 @@ sealed partial class Dashboard:Form
         int w=(int)Math.Round(ClientSize.Width/factor);
         Surface(g,w,(int)Math.Round(ClientSize.Height/factor));
         Mark(g,w/2,19);
-        Title(g,"HOVERPRICE",0,29,w,32,24,Gold);
-        Style.Text(g,"POE 2   ·   v1.3",26,18,100,20,11,Dim,true);
+        Title(g,"HOVERPRICE",0,29,w,32,w<410?21:24,Gold);
         Rule(g,27,70,w-54);
         Style.Text(g,Ui.LeagueHeading,26,80,115,25,11,Gold,true);
         string market=Busy?Ui.Updating:Offline?Ui.Offline:data.Old?Ui.Stale:Ui.Ready;
@@ -207,12 +217,12 @@ sealed partial class Dashboard:Form
         Style.Text(g,Ui.UnitHeading,26,197,106,23,11,Gold,true);
         Style.Text(g,Book.Mode==UnitMode.Auto?Ui.Highest:Ui.Fixed+Book.Mode,127,197,w-153,23,12,Dim,false,true);
         PanelBox(g,26,274,w-52,112,6,Style.Panel,Border);
-        Key(g,"F7",286,Ui.Scan,w);
-        Key(g,"F8",319,Ui.Clear,w);
+        Key(g,Shortcuts.Current.ScanName,286,Ui.Scan,w);
+        Key(g,Shortcuts.Current.ClearName,319,Ui.Clear,w);
         Style.Text(g,Ui.ShiftHint,39,353,w-78,23,12,Dim);
-        using var dot=new SolidBrush(scanning||active&&!reg7?Gold:Mint);
+        using var dot=new SolidBrush(scanning||active&&!scanRegistered?Gold:Mint);
         g.FillEllipse(dot,29,402,7,7);
-        Style.Text(g,Status.Value,43,389,w-65,33,13,active&&!reg7?Gold:Ink,true);
+        Style.Text(g,Status.Value,43,389,w-65,33,13,active&&!scanRegistered?Gold:Ink,true);
         PanelBox(g,26,424,w-52,38,6,Style.Panel,Search.Focused?Gold:Border,true);
         Style.Text(g,"Ctrl+F",w-73,428,44,28,12,Dim);
         if(SearchResult.Length>0)Style.Text(g,SearchResult,26,464,w-52,26,12,Gold);
@@ -222,9 +232,12 @@ sealed partial class Dashboard:Form
     }
     static void Key(Graphics g,string key,int y,string text,int width)
     {
-        PanelBox(g,40,y,41,26,5,Bg,Border);
-        Style.Text(g,key,50,y,29,25,13,Gold,true);
-        Style.Text(g,text,92,y,width-135,26,14,Ink,true);
+        int len=Math.Max(Shortcuts.Current.ScanName.Length,Shortcuts.Current.ClearName.Length);
+        int size=Math.Clamp(14+len*7,41,155);
+        PanelBox(g,40,y,size,26,5,Bg,Border);
+        Style.Title(g,key,40,y,size,25,len>16?11:12,Gold);
+        if(width-size<350)text=text==Ui.Scan?(Ui.English?"Scan items":"Eşyaları tara"):(Ui.English?"Clear prices":"Fiyatları temizle");
+        Style.Text(g,text,51+size,y,width-91-size,26,14,Ink,true);
     }
     long Now=>Environment.TickCount64;
     async void StartRefresh(bool manual)
@@ -267,9 +280,9 @@ sealed partial class Dashboard:Form
     void Unregister()
     {
         Listen(false);
-        if(reg7)Game.UnregisterHotKey(Handle,(int)Keys.F7);
-        if(reg8)Game.UnregisterHotKey(Handle,(int)Keys.F8);
-        reg7=reg8=false;
+        if(scanRegistered)Game.UnregisterHotKey(Handle,Game.ScanId);
+        if(clearRegistered)Game.UnregisterHotKey(Handle,Game.ClearId);
+        scanRegistered=clearRegistered=false;
     }
     void Listen(bool enable)
     {
@@ -298,12 +311,12 @@ sealed partial class Dashboard:Form
             registerNext=0;timer.Interval=active?16:180;
         }
         if(!active)return;
-        if((!reg7||!reg8)&&Now>=registerNext)
+        if((!scanRegistered||!clearRegistered)&&Now>=registerNext)
         {
-            reg7|=!reg7&&Game.Register(Handle,Keys.F7);
-            reg8|=!reg8&&Game.Register(Handle,Keys.F8);
+            scanRegistered|=!scanRegistered&&Game.Register(Handle,Game.ScanId,Shortcuts.Current.Scan);
+            clearRegistered|=!clearRegistered&&Game.Register(Handle,Game.ClearId,Shortcuts.Current.Clear);
             registerNext=Now+5500;
-            if(!reg7||!reg8){lastResult=Ui.KeyBusy.With(!reg7?"F7":"F8");Note(lastResult,3200);}
+            if(!scanRegistered||!clearRegistered){lastResult=Ui.KeyBusy.With(!scanRegistered?Shortcuts.Current.ScanName:Shortcuts.Current.ClearName);Note(lastResult,3200);}
             else {Status=Ui.ScanReady;Invalidate();}
         }
         var box=Game.Bounds(game);
@@ -345,9 +358,9 @@ sealed partial class Dashboard:Form
         }
         if(m.Msg==0x312&&!test)
         {
-            var id=(Keys)(int)m.WParam;
-            if(id==Keys.F8){Clear();if(active)Note(Ui.Cleared,850);}
-            else if(id==Keys.F7&&reg7&&!scanning&&Game.Focused()==lastGame&&lastGame!=0)Snap(lastGame);
+            var id=(int)m.WParam;
+            if(id==Game.ClearId&&clearRegistered){Clear();if(active)Note(Ui.Cleared,850);}
+            else if(id==Game.ScanId&&scanRegistered&&!scanning&&Game.Focused()==lastGame&&lastGame!=0)Snap(lastGame);
             return;
         }
         base.WndProc(ref m);

@@ -1,13 +1,13 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# HoverPrice 1.3 | Path of Exile 2 | Windows x64
+# HoverPrice 1.4 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
 1. ZIP dosyasını bir klasöre çıkar. Önceki sürüm açıksa kapat. HoverPrice.exe’yi aç.
    Windows 10 (2004 ve sonrası) veya Windows 11 x64 için hazırlandı.
    .NET pakete dahildir. Yönetici izni, hesap girişi ve oyun klasörüne kurulum gerekmez.
-   Uygulama imzasızdır. Dosyayı yalnızca güvendiğin kişiden al.
+   EXE dosyasının Authenticode imzası yoktur. Dosyayı yalnızca güvendiğin kişiden al.
 2. Sağ üstten Türkçe için TR, İngilizce için EN seç. İlk açılışta Türkçe kullanılır.
    Seçim anında uygulanır ve bilgisayarda saklanır. Dil ayarı, uygulamanın metinleriyle
    sayı ve tarih gösterimini değiştirir. Eşya ararken İngilizce adları kullan.
@@ -15,6 +15,16 @@
    Fiyat birimini Otomatik bırakabilir veya Chaos, Exalted, Divine seçebilirsin.
 4. “Küçült ve oyna”ya bas. PoE 2’de Windowed Fullscreen kullan.
    Menü ve eşya adları için İngilizce oyun arayüzü önerilir.
+
+## Ayarlar, kısayollar ve güncellemeler
+
+1.3 kullanıyorsan eski uygulamayı kapat ve 1.4’ü bir kez elle indir. ZIP’i yazma iznin olan bir klasöre çıkar. HoverPrice.exe adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+
+- Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları HoverPrice kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
+- Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar HoverPrice’ı ön planda tut. Oyun öne geçerse kurulum başlamaz.
+- Otomatik güncelle seçeneği tek seferlik kurulum yapar. Manuel indir, GitHub sürüm sayfasını açar. Daha sonra, bir sonraki açılışa erteler. Bu sürümü atla yalnızca o sürümün bildirimini kapatır. Şimdi kontrol et düğmesi atlanan sürümleri de gösterir.
+- Uygulama imzalı sürüm bilgisini ve ZIP ile EXE dosyalarının SHA-256 özetlerini kontrol eder. Yeni sürüm açılamazsa önceki uygulamayı geri yüklemeyi dener. Tercihlerin Windows profilinde korunur. Yalnızca HoverPrice.exe otomatik yenilenir. En güncel kılavuzlar için tam ZIP’i indir.
+- EXE dosyasının Windows Authenticode sertifikası yoktur. Elle indirirken ZIP’in özetini sürüm notlarıyla karşılaştır. Resmî proje sayfası https://github.com/dogandgn/poe2-hoverprice/releases.
 
 ## STASH VE INVENTORY
 
@@ -71,8 +81,7 @@ son kaydı kullanılır. Fiyat yoksa farklı ligden veri getirilmez.
 Her bağlı manuel tuş veya düğme hareketinde en fazla bir kare okunur. Sürekli görüntü
 okuma yoktur. Ange takibi etkinken fare düğmesi, konum ve belirli tuş durumları yerel
 olarak denetlenir. Oyuna girdi gönderilmez. Oyun belleği, dosyaları veya pano okunmaz.
-Ekran görüntüsü diske kaydedilmez ve internete gönderilmez. Ağ istekleri yalnızca
-poe.ninja üzerinden fiyat almak içindir. Dil, lig, birim ve önbellek her kullanıcının kendi
+Ekran görüntüsü diske kaydedilmez ve internete gönderilmez. Fiyatlar poe.ninja’dan alınır. Sürüm kontrolü ve paket indirme için GitHub’a bağlanılır. Dil, lig, birim ve önbellek her kullanıcının kendi
 %LOCALAPPDATA%\HoverPrice klasöründe saklanır. Otomatik başlatma veya servis kurulmaz.
 
 HoverPrice bağımsız bir araçtır. Grinding Gear Games tarafından onaylanmamıştır.
