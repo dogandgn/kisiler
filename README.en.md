@@ -1,6 +1,6 @@
 [Home](README.md) · [Türkçe](README.tr.md)
 
-# HoverPrice 1.4 | Path of Exile 2 | Windows x64
+# HoverPrice 1.5 | Path of Exile 2 | Windows x64
 
 ## Get started
 
@@ -11,7 +11,7 @@
 
 ## Settings, shortcuts and updates
 
-Upgrading from 1.3? Close the old app and download 1.4 once. Keep the extracted HoverPrice.exe in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
+In 1.4, open Settings → Check for updates. If the text overlaps or you use 1.3, close the old app and download the 1.5 ZIP. Keep the extracted HoverPrice.exe in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
 
 - Open Settings in the upper left. Click Scan or Clear, then press a key or a combination such as Ctrl+F9. Esc cancels. Reset keys restores F7 and F8. These are the defaults used in the examples below. Choose keys that do not conflict with your game controls. While PoE 2 has focus, HoverPrice reserves those shortcuts. Some keys are reserved by the app or Windows.
 - Startup checks and notifications are on by default. Automatic installation and beta releases are off. Enabling automatic installation allows HoverPrice to download, replace its executable and restart on startup. Keep the window in focus. Switching to the game before handoff interrupts installation.

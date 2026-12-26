@@ -1,6 +1,6 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# HoverPrice 1.4 | Path of Exile 2 | Windows x64
+# HoverPrice 1.5 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
@@ -18,7 +18,7 @@
 
 ## Ayarlar, kısayollar ve güncellemeler
 
-1.3 kullanıyorsan eski uygulamayı kapat ve 1.4’ü bir kez elle indir. ZIP’i yazma iznin olan bir klasöre çıkar. HoverPrice.exe adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+1.4 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Yazılar üst üste biniyorsa veya 1.3 kullanıyorsan eski uygulamayı kapatıp 1.5 ZIP dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. HoverPrice.exe adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
 
 - Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları HoverPrice kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
 - Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar HoverPrice’ı ön planda tut. Oyun öne geçerse kurulum başlamaz.

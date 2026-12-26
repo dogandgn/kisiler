@@ -56,13 +56,17 @@ sealed partial class Dashboard
     }
 }
 
-abstract class UpdateForm:Form
+abstract class UpdateForm:PanelWindow
 {
+    readonly Dictionary<Control,Rectangle> layout=new();
+    readonly int logicalHeight;
+    protected override int LogicalHeight=>logicalHeight;
     protected static string T(string tr,string en)=>Ui.English?en:tr;
     protected int S(int n)=>(int)Math.Round(n*Dpi(this));
     protected int W=436;
     protected UpdateForm(int height)
     {
+        logicalHeight=height;
         AutoScaleMode=AutoScaleMode.None;
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         ShowInTaskbar=false;MaximizeBox=false;MinimizeBox=false;ShowIcon=false;
@@ -71,7 +75,14 @@ abstract class UpdateForm:Form
     }
     protected TControl Put<TControl>(TControl c,int x,int y,int w,int h) where TControl:Control{
         c.TabIndex=Controls.Count;
+        layout[c]=new(x,y,w,h);
         c.SetBounds(S(x),S(y),S(w),S(h));Controls.Add(c);return c;
+    }
+    protected override void Relayout()
+    {
+        ClientSize=new(S(W),S(logicalHeight));
+        foreach(var (control,r) in layout)
+            control.Bounds=Rectangle.FromLTRB(S(r.Left),S(r.Top),S(r.Right),S(r.Bottom));
     }
     protected static void Caption(Control c,string text)=>c.AccessibleName=c.Text=text;
     protected void Frame(Graphics g,string title)
@@ -88,10 +99,10 @@ abstract class UpdateForm:Form
 
 sealed class SettingToggle:CheckBox
 {
-    internal SettingToggle(){DoubleBuffered=true;FlatStyle=FlatStyle.Flat;}
+    internal SettingToggle(){DoubleBuffered=true;FlatStyle=FlatStyle.Flat;SetStyle(ControlStyles.Opaque,true);}
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g=e.Graphics;var d=Dpi(this);Prepare(g,d);
+        var g=e.Graphics;PaintBase(this,g,true);var d=Dpi(this);Prepare(g,d);
         int w=(int)(Width/d),h=(int)(Height/d);
         var color=!Enabled?Dim:Checked?Gold:Ink;
         PanelBox(g,1,9,18,18,3,Checked?C("662714"):Bg,Focused?Gold:Border);
@@ -116,7 +127,7 @@ sealed partial class UpdateSettings:UpdateForm
     internal Func<bool,CancellationToken,Task<Offer?>> Lookup=(beta,ct)=>Updates.Check(beta,ct);
     MessageText message;
     bool working,changing;
-    CheckBox Toggle(int y,bool selected)=>Put(new SettingToggle{AutoSize=false,BackColor=Color.Transparent,
+    CheckBox Toggle(int y,bool selected)=>Put(new SettingToggle{AutoSize=false,BackColor=Style.Panel,
         Font=Style.Font(14*Dpi(this)),ForeColor=Ink,Cursor=Cursors.Hand,Checked=selected,UseVisualStyleBackColor=false},38,y,W-76,36);
     internal UpdateSettings(UpdatePrefs current,string root,Action<bool> change):base(574)
     {
@@ -192,7 +203,7 @@ sealed partial class UpdateSettings:UpdateForm
         Style.Text(g,T("Temizle","Clear"),W/2+6,156,170,23,12,Ink);
         Style.Text(g,T("GÜNCELLEMELER","UPDATES"),26,228,166,25,12,Gold,true);
         Style.Text(g,"HoverPrice   "+Updates.Current,W-186,228,160,25,12,Dim,true,true);
-        PanelBox(g,25,256,W-50,157,6,Style.Panel,Border);
+        PanelBox(g,25,256,W-50,157,6,Style.Panel,Border,true);
         Style.Text(g,Preferences.Auto?T("Oyun ön plandayken kurulum bekler.","Installation waits while the game is in focus."):
             T("Kurulum için önce onay istenir.","You choose when to install."),26,421,W-52,24,13,Dim);
         var s=message.Value;

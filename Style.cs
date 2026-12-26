@@ -6,7 +6,7 @@ static class Style
     public static Color C(string hex)=>ColorTranslator.FromHtml("#"+hex);
     public static readonly Color Bg=C("100f0e"),Panel=C("211d19"),Border=C("725834"),Ink=C("f3e8cf"),Dim=C("c2b49b"),Mint=C("99dec9"),Gold=C("ffda88"),Dark=C("261606"),Lilac=C("d6b9ff");
     public static Color Currency(UnitMode unit)=>unit==UnitMode.Chaos?Lilac:unit==UnitMode.Divine?Gold:Mint;
-    public static float Dpi(Control c)=>c.DeviceDpi/96f;
+    public static float Dpi(Control c)=>(c as PanelWindow??c.Parent as PanelWindow)?.PanelScale??c.DeviceDpi/96f;
     public static Font Font(float n,bool bold=false)=>new("Segoe UI",n,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);
     public static void Text(Graphics g,string s,float x,float y,float width,float height,float size,Color color,bool bold=false,bool right=false)
     {
@@ -35,10 +35,32 @@ static class Style
         using var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisCharacter,FormatFlags=StringFormatFlags.NoWrap};
         g.DrawString(s,f,brush,new RectangleF(x,y,w,h),fmt);
     }
+    static LinearGradientBrush SurfaceShade(int w,int h)
+    {
+        var shade=new LinearGradientBrush(new Rectangle(0,0,w,h),C("30251c"),C("11100e"),90f);
+        shade.InterpolationColors=new ColorBlend{Colors=[C("31251b"),C("171512"),C("110f0f"),C("211b15")],Positions=[0,.23f,.89f,1]};
+        return shade;
+    }
+    // A recycled WinForms back buffer may still contain a sibling's pixels.
+    // Fill every pixel, including clipped button corners, without asking Windows
+    // to simulate transparency by replaying the parent window's paint events.
+    public static void PaintBase(Control control,Graphics g,bool inPanel=false)
+    {
+        var prior=g.SmoothingMode;
+        g.SmoothingMode=SmoothingMode.None; // No fractional coverage at the top and left edges.
+        if(inPanel||control.Parent is not {} parent){
+            using var fill=new SolidBrush(inPanel?Panel:Bg);
+            g.FillRectangle(fill,control.ClientRectangle);
+        }else{
+            using var shade=SurfaceShade(Math.Max(1,parent.ClientSize.Width),Math.Max(1,parent.ClientSize.Height));
+            shade.TranslateTransform(-control.Left,-control.Top,MatrixOrder.Append);
+            g.FillRectangle(shade,control.ClientRectangle);
+        }
+        g.SmoothingMode=prior;
+    }
     public static void Surface(Graphics g,int w,int h)
     {
-        using var shade=new LinearGradientBrush(new Rectangle(0,0,w,h),C("30251c"),C("11100e"),90f);
-        shade.InterpolationColors=new ColorBlend{Colors=[C("31251b"),C("171512"),C("110f0f"),C("211b15")],Positions=[0,.23f,.89f,1]};
+        using var shade=SurfaceShade(w,h);
         g.FillRectangle(shade,0,0,w,h);
         using var frame=new Pen(Border);g.DrawRectangle(frame,3,3,w-7,h-7);
         using var line=new Pen(C("ad8852"));

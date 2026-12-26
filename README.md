@@ -1,6 +1,6 @@
 # HoverPrice · Path of Exile 2 price checker
 
-**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/poe2-hoverprice/releases/download/v1.4/HoverPrice-1.4-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases)
+**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/poe2-hoverprice/releases/download/v1.5/HoverPrice-1.5-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases)
 
 HoverPrice is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inventory or Ange Currency Exchange list once, then hover over items to see estimated prices from [poe.ninja](https://poe.ninja/docs/api). Compare Chaos, Exalted and Divine Orb values without switching windows.
 
@@ -12,7 +12,7 @@ HoverPrice is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inven
 
 ## English
 
-1. Download **HoverPrice-1.4-win-x64.zip** from [Releases](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.4), extract it and open `HoverPrice.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
+1. Download **HoverPrice-1.5-win-x64.zip** from [Releases](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.5), extract it and open `HoverPrice.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
 2. Select **EN** at the top right. The first launch defaults to Turkish. Choose your league, then click **Minimize and play**.
 3. In PoE 2, use **Windowed Fullscreen** and English item names. Open your Stash, Inventory or Ange’s **I Have / I Want** list. Move the pointer off any tooltip and press **F7**.
 4. Hover over an item to see its price. Scan again after changing tabs, moving items or changing the search filter. Press **F8** to clear the overlay.
@@ -21,7 +21,7 @@ HoverPrice is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inven
 
 ## Türkçe
 
-1. [Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.4) bölümünden **HoverPrice-1.4-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `HoverPrice.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
+1. [Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.5) bölümünden **HoverPrice-1.5-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `HoverPrice.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
 2. Sağ üstten **TR** veya **EN** seç. Dil tercihin kaydedilir. Karakterinin ligini seçip **Küçült ve oyna** düğmesine bas.
 3. PoE 2’de **Windowed Fullscreen** ve İngilizce eşya adlarını kullan. Stash, Inventory veya Ange’de **I Have / I Want** listesini aç. Eşya açıklaması kapanınca **F7**’ye bas.
 4. Fiyatı görmek için eşyanın üzerine gel. Sekmeyi, eşyaları veya arama filtresini değiştirdiğinde yeniden tara. Etiketleri **F8** ile temizle.
@@ -30,9 +30,9 @@ HoverPrice is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inven
 
 ## Updates and shortcuts · Güncelleme ve kısayollar
 
-**1.3 → 1.4** · Download the ZIP once. Future releases can be installed from **Settings**. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
+**1.4 → 1.5** · Open **Settings → Check for updates** or download the ZIP. If you use 1.3, download the ZIP manually. Version 1.5 fixes overlapping text in Settings and fits windows to the available screen space. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
 
-**1.3 → 1.4** · ZIP’i bir kez elle indir. Sonraki sürümleri **Ayarlar** bölümünden kurabilirsin. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
+**1.4 → 1.5** · **Ayarlar → Şimdi kontrol et** seçeneğini kullan veya ZIP’i indir. 1.3 kullanıyorsan ZIP’i elle indir. 1.5’te Ayarlar bölümünde yazıların üst üste binmesi düzeltildi. Pencereler artık ekrandaki boş alana göre boyutlanıyor. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
 
 | English | Türkçe |
 |:---:|:---:|
@@ -67,5 +67,13 @@ dotnet publish HoverPrice.csproj -c Release -r win-x64 --self-contained true -p:
 ```
 
 The build embeds the starting market snapshot (`seed.json`) and item recognition data (`features.bin`). / Başlangıç fiyatları ve eşya tanıma verileri derleme sırasında uygulamaya eklenir.
+
+### UI tests · Arayüz testleri
+
+Run in an interactive Windows desktop session. The test opens temporary windows, simulates display scales and compares rendered controls after repeated changes. / Windows masaüstünde çalıştır. Test, geçici pencerelerde farklı ekran ölçeklerini ve art arda yapılan değişikliklerden sonra bileşenlerin nasıl göründüğünü denetler.
+
+```powershell
+dotnet run --project tests/RepaintChecks.csproj -c Release
+```
 
 [Report a problem · Sorun bildir](https://github.com/dogandgn/poe2-hoverprice/issues) — Include your app version and display resolution. Remove personal details before sharing screenshots. / Sürümü ve ekran çözünürlüğünü belirt. Görüntü paylaşmadan önce kişisel bilgileri gizle.

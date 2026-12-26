@@ -54,8 +54,8 @@ sealed class LeaguePicker : Button
     internal LeaguePicker()
     {
         FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;UseVisualStyleBackColor=false;
-        SetStyle(ControlStyles.SupportsTransparentBackColor,true);
-        BackColor=Color.Transparent;ForeColor=Ink;Cursor=Cursors.Hand;DoubleBuffered=true;
+        SetStyle(ControlStyles.Opaque,true);
+        BackColor=Bg;ForeColor=Ink;Cursor=Cursors.Hand;DoubleBuffered=true;
         foreach(var name in Prices.Leagues){
             int i=menu.Items.Count;
             menu.Items.Add(name,null,(_,_)=>SelectedIndex=i);
@@ -87,6 +87,7 @@ sealed class LeaguePicker : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;
+        PaintBase(this,g);
         g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         int S(int n)=>(int)Math.Round(n*Dpi(this));
         PanelBox(g,1,1,Width-3,Height-3,S(5),hover||DroppedDown?C("392819"):Style.Panel,Focused||DroppedDown?Gold:Border);

@@ -27,14 +27,15 @@ internal sealed class ActionButton:Button
     {
         Text=text;Primary=primary;AccessibleName=text;FlatStyle=FlatStyle.Flat;Cursor=Cursors.Hand;
         FlatAppearance.BorderSize=0;UseVisualStyleBackColor=false;DoubleBuffered=true;
-        SetStyle(ControlStyles.SupportsTransparentBackColor,true);
-        BackColor=Color.Transparent;ForeColor=Ink;
+        SetStyle(ControlStyles.Opaque,true);
+        BackColor=Bg;ForeColor=Ink;
     }
     protected override void OnMouseEnter(EventArgs e){over=true;Invalidate();base.OnMouseEnter(e);}
     protected override void OnMouseLeave(EventArgs e){over=false;Invalidate();base.OnMouseLeave(e);}
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        PaintBase(this,g);
         var bg=Enabled?(Primary?(over?C("903f25"):C("672518")):(over?C("4b3926"):Style.Panel)):Style.Panel;
         PanelBox(g,1,1,Width-3,Height-3,5,bg,Focused?Gold:Primary?C("c48d4e"):Border);
         using var font=Style.Font(13*Dpi(this),true);
@@ -54,12 +55,13 @@ sealed class UnitButton:RadioButton
     {
         Mode=mode;Localize();TabIndex=2+(int)mode;
         Appearance=Appearance.Button;AutoSize=false;FlatStyle=FlatStyle.Flat;
-        SetStyle(ControlStyles.SupportsTransparentBackColor,true);
-        Cursor=Cursors.Hand;UseVisualStyleBackColor=false;BackColor=Color.Transparent;DoubleBuffered=true;
+        SetStyle(ControlStyles.Opaque,true);
+        Cursor=Cursors.Hand;UseVisualStyleBackColor=false;BackColor=Bg;DoubleBuffered=true;
     }
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        PaintBase(this,g);
         var tint=Mode==UnitMode.Auto?Gold:Currency(Mode);
         var bg=Checked?C("43321f"):ClientRectangle.Contains(PointToClient(Cursor.Position))?C("30271d"):Bg;
         PanelBox(g,1,1,Width-3,Height-3,5,bg,Checked?tint:Border);
@@ -68,7 +70,7 @@ sealed class UnitButton:RadioButton
         if(Focused)ControlPaint.DrawFocusRectangle(g,new Rectangle(4,4,Width-8,Height-8),Ink,bg);
     }
 }
-sealed partial class Dashboard:Form
+sealed partial class Dashboard:PanelWindow
 {
     readonly Prices prices;
     internal Book data;
@@ -178,12 +180,13 @@ sealed partial class Dashboard:Form
         int S(int x)=>(int)Math.Round(x*d);
         int h=592;
         ClientSize=new(S(width),S(h));
-        SettingsButton.SetBounds(S(25),S(width<410?10:15),S(width<410?79:90),S(28));
+        SettingsButton.SetBounds(S(25),S(width<410?10:15),S(90),S(28));
         Turkish.SetBounds(S(width-100),S(15),S(36),S(28));
         English.SetBounds(S(width-62),S(15),S(38),S(28));
         League.Font=Style.Font((width<400?12:14)*d);
-        League.SetBounds(S(25),S(109),S(width-193),S(37));
-        Reload.SetBounds(S(width-161),S(109),S(137),S(37));
+        int refreshWidth=width<400?119:137;
+        League.SetBounds(S(25),S(109),S(width-56-refreshWidth),S(37));
+        Reload.SetBounds(S(width-24-refreshWidth),S(109),S(refreshWidth),S(37));
         Search.Font=Style.Font(14*d);
         for(int i=0;i<Units.Length;i++){
             int x=25+(width-46)*i/4;
@@ -193,7 +196,7 @@ sealed partial class Dashboard:Form
         Import.SetBounds(S(25),S(498),S(width/2-29),S(43));
         PlayButton.SetBounds(S(width/2+4),S(498),S(width/2-28),S(43));
     }
-    protected override void OnDpiChanged(DpiChangedEventArgs e){base.OnDpiChanged(e);LayoutUI();}
+    protected override void Relayout()=>LayoutUI();
     protected override void OnHandleDestroyed(EventArgs e){Unregister();base.OnHandleDestroyed(e);}
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
