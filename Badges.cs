@@ -8,15 +8,15 @@ sealed class Badges:Tip
     Point origin;
     internal static Rectangle PriceBox(Rectangle row)
     {
-        int w=Math.Max(72,row.Height*5/2),h=Math.Max(17,row.Height*3/4);
+        int w=Math.Max(88,row.Height*13/4),h=Math.Max(17,row.Height*3/4);
         return new(row.Right+Math.Max(3,row.Height/8),row.Top+(row.Height-h)/2,w,h);
     }
     internal static void Draw(Graphics g,Rectangle rect,Hit h,Book data)
     {
         if(h.Recipe){
             var box=PriceBox(rect);
-            bool known=data.Items.TryGetValue(h.Key,out var q)&&q.Value>0;
-            var price=known?data.Price(q!,h.Quantity??1):"—";
+            bool known=data.Items.TryGetValue(h.Key,out var q)&&q.Value>0&&double.IsFinite(q.Value);
+            var price=known?data.Price(q!,h.Quantity??1):h.MissingPrice;
             var color=known?Style.Currency(data.Preferred(q!)):Style.Dim;
             Style.PanelBox(g,box.X,box.Y,box.Width-1,box.Height-1,4,Style.Bg,Style.Border,true);
             using var f=Style.Font(Math.Min(box.Height*.56f,box.Width/Math.Max(6,price.Length)*1.51f),true);

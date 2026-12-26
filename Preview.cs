@@ -48,7 +48,8 @@ sealed class Preview:Form
         if(Index>=0)
         {
             var r=Display(hits[Index]);pointer=new Point(r.X+r.Width/2,r.Y+r.Height/2);
-            var h=hits[Index];string q=book.Items.TryGetValue(h.Key,out var entry)?entry.Name+(entry.Value>0?" "+book.Price(entry):" "+Ui.NoPrice):h.Key;
+            var h=hits[Index];string q=book.Items.TryGetValue(h.Key,out var entry)?entry.Name+(entry.Value>0?" "+book.Price(entry):" "+Ui.NoPrice):
+                h.Reward is {} reward?reward.Title+" "+h.MissingPrice:h.Key;
             AccessibleDescription=q;AccessibilityNotifyClients(AccessibleEvents.DescriptionChange,-1);
         }
         Invalidate();

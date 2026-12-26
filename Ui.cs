@@ -47,6 +47,10 @@ internal static class Ui
     internal static string PreviewName=>English?"Item preview":"Eşya önizlemesi";
     internal static string PreviewGuide=>English?"Browse prices with the arrow keys. Press Escape to go back.":"Ok tuşlarıyla fiyatlara geç. Escape ile geri dön.";
     internal static string NoPrice=>English?"No price":"Fiyat yok";
+    internal static string UnknownPrice=>English?"Price unknown":"Fiyat belirsiz";
+    internal static string Unreadable=>English?"Unreadable":"Okunamadı";
+    internal static string RewardRetry=>English?"Show the entire reward and scan again.":"Ödülü tamamen görünür yapıp tekrar tara.";
+    internal static string RewardNoQuote=>English?"No verified price for this reward.":"Bu ödül için doğrulanmış fiyat yok.";
     internal static string NoHits=>English?"No matches found":"Eşleşme bulunamadı";
     internal static string Browse=>English?"Hover or use arrow keys     ·     Esc to go back":"Mouse veya ok tuşlarıyla incele     ·     Esc ile dön";
     internal static string Item=>English?"Item":"Eşya";

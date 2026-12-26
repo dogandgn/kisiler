@@ -1,6 +1,6 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# KİŞİLER 1.6 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.3 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
@@ -18,7 +18,7 @@
 
 ## Ayarlar, kısayollar ve güncellemeler
 
-1.4 veya 1.5 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+1.4, 1.5 veya 1.6 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6.3-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
 
 - Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları KİŞİLER kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
 - Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar KİŞİLER’i ön planda tut. Oyun öne geçerse kurulum başlamaz.
@@ -38,7 +38,7 @@ Pencere değiştirince sonuçlar temizlenir.
 
 Listeyi açıp F7’ye bas veya Ekran görüntüsü al düğmesini kullan. Uygulama satırdaki ödül adını ve varsa adedi Windows’un metin tanıma özelliğiyle okur. Fiyat sağda görünür. Ayrıntılar için satırın üzerine gel. Adet okunamazsa birim fiyat gösterilir. Liste değiştiğinde tekrar tara.
 
-Eşleştirme, başlangıç kataloğundaki ve seçilen ligin fiyat verisindeki adları kullanır. İngilizce oyun arayüzü ve Windows’ta İngilizce metin tanıma önerilir. Belirsiz satırlar atlanabilir. Fiyatı olmayan eşyalarda çizgi görünür.
+Eşleştirme, başlangıç kataloğundaki ve seçilen ligin fiyat verisindeki adları kullanır. İngilizce oyun arayüzü ve Windows’ta İngilizce metin tanıma önerilir. Tanıma kataloğunda 324 [Runeshape kombinasyonu](https://poe2db.tw/Runeshape_Combinations#RuneshapeCombinations) var. Doğrulanmış fiyatı olmayan ödüllerde **Fiyat belirsiz**, metni okunamayan satırlarda **Okunamadı** görünür. Seviye ve adet ayrı değerlendirilir. Satırın tamamını görünür tut.
 
 ## ANGE  /  CURRENCY EXCHANGE
 

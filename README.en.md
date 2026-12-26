@@ -1,6 +1,6 @@
 [Home](README.md) · [Türkçe](README.tr.md)
 
-# KİŞİLER 1.6 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.3 | Path of Exile 2 | Windows x64
 
 ## Get started
 
@@ -11,7 +11,7 @@
 
 ## Settings, shortcuts and updates
 
-In 1.4 or 1.5, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
+In 1.4, 1.5 or 1.6, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6.3-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
 
 - Open Settings in the upper left. Click Scan or Clear, then press a key or a combination such as Ctrl+F9. Esc cancels. Reset keys restores F7 and F8. These are the defaults used in the examples below. Choose keys that do not conflict with your game controls. While PoE 2 has focus, KİŞİLER reserves those shortcuts. Some keys are reserved by the app or Windows.
 - Startup checks and notifications are on by default. Automatic installation and beta releases are off. Enabling automatic installation allows KİŞİLER to download, replace its executable and restart on startup. Keep the window in focus. Switching to the game before handoff interrupts installation.
@@ -29,7 +29,7 @@ Press F7 again after moving items, splitting stacks or changing tabs. F8 clears 
 
 Open the list and press F7 or use Take screenshot. Windows text recognition reads each reward name and quantity. Check the price to the right or hover over a row for details. When the quantity is unclear, the badge shows the unit price. Scan again after the list changes.
 
-Matching uses the built-in catalog and names from the current league. Use English item names and Windows English OCR for best results. Uncertain matches may be omitted. A dash indicates that a price is unavailable.
+Matching uses the built-in catalog and names from the current league. Use English item names and Windows English OCR for best results. The recognition catalog covers 324 [Runeshape Combinations](https://poe2db.tw/Runeshape_Combinations#RuneshapeCombinations). **Price unknown** marks a detected reward with no verified market price. **Unreadable** marks a row with no readable text. Levels and quantities are matched separately. Keep the full row visible.
 
 ## Ange and Currency Exchange
 

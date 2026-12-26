@@ -383,7 +383,8 @@ sealed partial class Dashboard:PanelWindow
             Game.DwmFlush();
             var box=Game.Bounds(h);
             using var frame=Game.CaptureOnce(h,box);
-            var hits=await Task.Run(()=>new Vision(frame,data).Scan(angeOnly));
+            var book=data;
+            var hits=await Task.Run(()=>new Vision(frame,book).Scan(angeOnly));
             if(IsDisposed||version!=captureVersion||Game.Focused()!=h||Game.Bounds(h)!=box||MouseNotice.DismissKey())return;
             if(angeOnly&&hits.Length==0){Clear();return;}
             ange.Arm(box,hits);

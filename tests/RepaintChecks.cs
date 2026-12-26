@@ -112,6 +112,37 @@ static class RepaintChecks
         Check(s.Check.Enabled&&s.AccessibleDescription!.Contains("up to date"),"check retry");
         s.Done.PerformClick();
     }
+    static void ExpeditionOverlay()
+    {
+        using var overlay=new Badges{Opacity=.01};
+        var area=new Rectangle(0,0,1920,1080);
+        var skill=new Hit(new(50,153,494,40),"",null,false,1,Recipe:true,Reward:new("Repulsion","Skill",20));
+        var orb=new Hit(new(50,200,494,40),"Currency/greater-exalted-orb",3,false,1,Recipe:true,Reward:new("Greater Exalted Orb"));
+        var unread=skill with {Box=new(50,247,494,40),Reward=new("")};
+        foreach(bool english in new[]{true,false}){
+            Ui.English=english;
+            foreach(bool mixed in new[]{false,true}){
+                Hit[] rows=mixed?[skill,orb,unread]:[skill,unread];
+                overlay.UpdateRows(rows,area,Book.Seed);
+                Application.DoEvents();overlay.Refresh();Game.DwmFlush();
+                Check(overlay.Visible,"Missing Expedition overlay");
+                using var frame=Actual(overlay);
+                Save(frame,$"expedition-{english}-{mixed}");
+                foreach(var row in rows){
+                    var b=Badges.PriceBox(row.Box);b.Offset(-overlay.Left,-overlay.Top);
+                    Check(new Rectangle(Point.Empty,frame.Size).Contains(b),"Clipped price");
+                    int ink=0;
+                    for(int y=b.Top+4;y<b.Bottom-4;y++)
+                    for(int x=b.Left+4;x<b.Right-4;x++)
+                        if(frame.GetPixel(x,y).G>128)ink++;
+                    Check(ink>20,"Invisible Expedition price");
+                }
+            }
+        }
+        overlay.UpdateRows([],area,Book.Seed);
+        Check(!overlay.Visible,"Stale Expedition overlay");
+        Console.WriteLine("PASS real Windows overlay, unpriced and mixed rows, TR/EN, clear");
+    }
     [STAThread] static void Main(string[] args)
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -119,6 +150,7 @@ static class RepaintChecks
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         RewardChecks.Run();
         if(args.Length>0)output=Directory.CreateDirectory(args[0]).FullName;
+        ExpeditionOverlay();
         using var host=new Form{ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=new(-3500,-2500)};
         host.Show();Application.DoEvents();
         using var app=new Dashboard(true,new Prices(Folder));Show(app);

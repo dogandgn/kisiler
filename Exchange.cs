@@ -85,7 +85,14 @@ sealed partial class Vision
         if(recipe)return second>best&&(best==0||best<=Math.Min(4,s.Length*.2)&&second-best>=2)?key:null;
         return best==0||best<=s.Length*.24 && second>best?key:null;
     }
-    string[] Labels(List<Rectangle> boxes,bool parchment=false)
+    static int LabelHeight(Rectangle box,bool parchment)=>
+        parchment&&box.Height<=23&&box.Width<=box.Height*12?72:86;
+    // Rewards underneath the symbols are shorter and therefore enlarged more.
+    // Allocate the full scaled label, including its right-aligned final word.
+    internal static int RewardWidth(Rectangle box)=>
+        (int)Math.Ceiling(box.Width*(double)LabelHeight(box,true)/box.Height);
+
+    string[] Labels(List<Rectangle> boxes,bool parchment=false,int? retryHeight=null)
     {
         string[] ret=new string[boxes.Count];Array.Fill(ret,"");
         if(boxes.Count==0)return ret;
@@ -94,7 +101,8 @@ sealed partial class Vision
             var ocr=OcrEngine.TryCreateFromLanguage(new Language("en-US"))??OcrEngine.TryCreateFromUserProfileLanguages()
                 ??OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault();
             if(ocr==null)return ret;
-            int width=parchment?880:420;
+            const int margins=42;
+            int width=parchment?boxes.Max(b=>retryHeight is int h?(int)Math.Ceiling(b.Width*(double)h/b.Height):RewardWidth(b))+margins:420;
             const int line=110;
             for(int offset=0;offset<boxes.Count;offset+=24)
             {
@@ -104,16 +112,16 @@ sealed partial class Vision
                 for(int r=0;r<n;r++)
                 {
                     var b=boxes[r+offset];
-                    int target=parchment&&b.Height<=23?72:86;
+                    int target=retryHeight??LabelHeight(b,parchment);
                     double f=b.Height/(double)target;
                     for(int y=0;y<target-1;y++)
-                    for(int x=0;x<width-42;x++)
+                    for(int x=0;x<width-margins;x++)
                     {
                         int u=b.Left+(parchment?0:b.Height)+(int)(x*f);
-                        if(u>=b.Right-1)break;
+                        if(u>=b.Right-(parchment?0:1))break;
                         var p=rgb[(b.Top+(int)(y*f))*W+u];
                         if(parchment)
-                            buffer[(line*r+12+y)*width+x+17]=(byte)Math.Clamp((G(p)-35)*2.4,0,255);
+                            buffer[(line*r+12+y)*width+x+17]=(byte)Math.Clamp(retryHeight.HasValue?(G(p)-65)*2.8:(G(p)-35)*2.4,0,255);
                         else if(b.Height<37)
                         {
                             int c=G(p);

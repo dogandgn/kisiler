@@ -1,0 +1,326 @@
+# https://poe2db.tw/Runeshape_Combinations#RuneshapeCombinations
+# Kind, quantity, game reward, ordered rune names. No prices.
+Item	1	Aldur's Legacy	Celestial Wisdom Power Prismatic Fire Death Earth Protective Time Bond
+Quest	1	Medved's Boon	Rage Wisdom Power Prismatic Rage Volcanic Life Protective Time Bond
+Quest	1	Uhtred's Boon	Ward Wisdom Power Prismatic Lightning Soul Arcane Protective Time Bond
+Quest	1	Vorana's Boon	Death Wisdom Power Prismatic Toxic Moon Tidal Protective Time Bond
+Quest	1	Olroth's Boon	Oath Wisdom Power Prismatic Cold Rebirth Adaptive Protective Time Bond
+Quest	1	Krillson's Bay Key	Bait Bait Bait Bait Bait Bait Bait Bait Bait Bait
+Item	1	Mirror of Kalandra	Power Opulent Time Oath Death Soul Bond Earth Stone
+Item	1	Hinekora's Lock	Opulent Power Ward Rebirth Bond Life Time Death Bond
+Item	3	Perfect Chaos Orb	Adaptive Sky Oath Rage Earth Power Tempest Life Volcanic
+Item	3	Perfect Exalted Orb	Adaptive Life Soul Stone Bond Oath Power Death Toxic
+Item	10	Divine Orb	Death Soul Power Life Vision Celestial Toxic Prismatic Tidal
+Item	3	Orb of Annulment	Cyclonic Arcane Vision Rebirth Cyclonic Lightning Prismatic Electrocuting Power
+Item	3	Orb of Chance	Celestial Opulent Moon Ward Earth Protective Prismatic Rebirth Fire
+Random	1	Very Rare Unique item	Celestial Wisdom Moon Power Earth Protective Prismatic Rebirth Fire
+Item	1	Perfect Flux	Wisdom Opulent Oath Life Power Time Celestial Lightning
+Item	3	Perfect Regal Orb	Tempest Toxic Soul Moon Adaptive Rebirth Opulent Power
+Item	3	Perfect Orb of Transmutation	Adaptive Death Opulent Tempest Time Life Moon Cold
+Item	3	Perfect Orb of Augmentation	Adaptive Time Opulent Fire Time Vision Bloodletting Rebirth
+Item	1	Serle's Triumph	Wisdom Momentum Protective Moon Power Oath Sky Tidal
+Item	1	Uhtred's Sidereus	Time Bond Moon Cyclonic Power Volcanic Opulent Cold
+Item	1	Medved's Tending	Earth Bond Protective Prismatic Power Life Opulent Adaptive
+Item	1	Kolr's Hunt	Momentum Bond Sky Tempest Power Rage Opulent Moon
+Item	1	Thrud's Might	Tempest Bond Earth Death Power Ward Opulent Rebirth
+Item	1	Katla's Gloom	Toxic Bond Death Rebirth Power Vision Opulent Celestial
+Item	1	Vorana's Carnage	Rage Bond Cold Fire Power Bloodletting Opulent Stone
+Item	1	The Runefather's Alloy	Ward Rebirth Time Cold Power Prismatic Moon Wisdom
+Item	1	The Runebinder's Alloy	Ward Rebirth Soul Cyclonic Power Lightning Bloodletting Wisdom
+Item	1	Cadigan's Epiphany	Wisdom Sky Oath Protective Power Soul Bloodletting
+Item	1	Betrayal of Aldur	Soul Toxic Bond Death Power Wisdom Volcanic
+Item	1	Astrid's Creativity	Wisdom Arcane Time Adaptive Power Volcanic Death
+Item	1	Ire of Aldur	Soul Lightning Electrocuting Sky Power Wisdom Celestial
+Item	1	Passion of Aldur	Soul Fire Rage Life Power Wisdom Earth
+Item	1	Breath of Aldur	Soul Cold Cyclonic Tidal Power Wisdom Bond
+Item	1	Transcendent Alloy	Sky Rebirth Momentum Rage Power Electrocuting Death
+Item	1	Celestial Alloy	Earth Rebirth Celestial Adaptive Power Soul Cyclonic
+Item	2	Orb of Annulment	Cyclonic Arcane Vision Rebirth Cyclonic Lightning Power
+Item	1	Aldur's Saga	Wisdom Vision Life Ward Power Arcane Time
+Item	10	Chaos Orb	Wisdom Vision Rebirth Rage Power Arcane Adaptive
+Item	1	Thaumaturgic Flux (Level 20)	Momentum Earth Ward Stone Arcane Oath
+Item	1	Orb of Annulment	Cyclonic Momentum Rebirth Time Moon Vision
+Item	2	Orb of Chance	Celestial Soul Bloodletting Rage Sky Tempest
+Item	1	Sovereign Alloy	Adaptive Rebirth Moon Toxic Power Oath
+Item	1	Perfect Chaos Orb	Adaptive Celestial Oath Power Opulent Celestial
+Item	3	Divine Orb	Death Soul Power Life Vision Celestial
+Item	1	Uncut Skill Gem (Level 20)	Momentum Fire Death Wisdom Protective Soul
+Item	1	Uncut Spirit Gem (Level 20)	Momentum Arcane Soul Wisdom Prismatic Oath
+Item	1	Void Flux	Toxic Time Adaptive Soul Power Death
+Item	1	Perfect Exalted Orb	Adaptive Life Earth Power Opulent Oath
+Item	1	Farrul's Rune of the Chase	Time Bloodletting Cyclonic Wisdom Death Oath
+Item	1	Hedgewitch Assandra's Rune of Wisdom	Time Ward Arcane Wisdom Sky Oath
+Item	1	Countess Seske's Rune of Archery	Time Tempest Sky Wisdom Ward Oath
+Item	1	Crackling Flux	Lightning Celestial Prismatic Electrocuting Oath Tempest
+Item	1	Blazing Flux	Fire Earth Prismatic Soul Rage Rebirth
+Item	1	Chilling Flux	Cold Cyclonic Prismatic Death Tidal Moon
+Skill	1	Rain of Blades (Level 20)	Tempest Sky Ward Arcane Stone Rage
+Skill	1	Wardbound Minions (Level 20)	Rebirth Sky Toxic Protective Oath Ward
+Skill	1	Voltaic Barrier (Level 20)	Protective Sky Earth Stone Death Ward
+Skill	1	Hollow Shell (Level 20)	Arcane Sky Bloodletting Prismatic Life Ward
+Skill	1	Explosive Transmutation (Level 20)	Volcanic Sky Fire Volcanic Bond Ward
+Skill	1	Animus Splinters (Level 20)	Bloodletting Sky Adaptive Rage Soul Ward
+Item	1	Olroth's Saga	Tempest Vision Time Celestial Wisdom Power
+Item	1	Vorana's Saga	Moon Vision Bond Time Wisdom Toxic
+Item	1	Uhtred's Saga	Ward Vision Stone Arcane Wisdom Time
+Item	1	Medved's Saga	Rage Vision Bloodletting Moon Time Wisdom
+Item	3	Greater Regal Orb	Oath Cyclonic Momentum Moon Opulent Bloodletting
+Item	3	Greater Chaos Orb	Oath Ward Rage Volcanic Opulent Time
+Item	3	Greater Exalted Orb	Oath Arcane Bond Electrocuting Opulent Prismatic
+Skill	1	Skyfall (Level 20)	Tempest Celestial Protective Ward Wisdom Oath
+Skill	1	Triskelion Cascade (Level 20)	Arcane Celestial Stone Ward Wisdom Bond
+Skill	1	Runic Reprieve (Level 20)	Bloodletting Prismatic Rebirth Ward Wisdom Soul
+Skill	1	Leylines (Level 20)	Arcane Celestial Rebirth Ward Wisdom Life
+Skill	1	Animus Exchange (Level 20)	Arcane Prismatic Electrocuting Ward Wisdom Oath
+Item	1	Thaumaturgic Flux (Level 19)	Momentum Earth Ward Bloodletting Arcane
+Item	2	Divine Orb	Death Soul Power Life Vision
+Item	1	Thane Girt's Rune of Wildness	Rage Bond Rage Time Volcanic
+Item	1	Courtesan Mannan's Rune of Cruelty	Bloodletting Cold Toxic Time Volcanic
+Item	1	Saqawal's Rune of Memory	Arcane Sky Soul Time Moon
+Item	1	Thane Grannell's Rune of Mastery	Electrocuting Bond Tidal Time Prismatic
+Item	1	Perfect Orb of Transmutation	Adaptive Death Sky Oath Celestial
+Item	1	Perfect Orb of Augmentation	Adaptive Time Sky Tidal Rebirth
+Item	1	Farrul's Rune of Grace	Momentum Bloodletting Adaptive Time Life
+Item	1	Fenumus' Rune of Agony	Volcanic Toxic Adaptive Time Vision
+Item	1	Saqawal's Rune of the Sky	Rebirth Sky Bloodletting Time Volcanic
+Item	1	The Greatwolf's Rune of Willpower	Tidal Rage Toxic Time Momentum
+Item	1	The Greatwolf's Rune of Claws	Bloodletting Rage Momentum Time Toxic
+Item	1	Thane Leld's Rune of Spring	Lightning Bond Volcanic Time Electrocuting
+Item	1	Lady Hestra's Rune of Winter	Tidal Cold Cyclonic Time Tempest
+Item	1	Thane Myrk's Rune of Summer	Fire Bond Rage Time Death
+Item	1	Fenumus' Rune of Draining	Death Toxic Cold Time Arcane
+Item	1	Fenumus' Rune of Spinning	Momentum Toxic Tempest Time Protective
+Item	1	Craiceann's Rune of Recovery	Death Tidal Soul Time Rage
+Item	1	Farrul's Rune of the Hunt	Vision Bloodletting Bond Time Rage
+Item	1	Saqawal's Rune of Erosion	Rebirth Sky Vision Time Toxic
+Item	1	Craiceann's Rune of Warding	Life Tidal Cold Time Ward
+Item	3	Chaos Orb	Adaptive Oath Death Rebirth Tempest
+Item	1	Mystic Alloy	Adaptive Rebirth Time Arcane Electrocuting
+Item	1	Masterwork Rune	Prismatic Wisdom Sky Arcane Rebirth
+Item	1	Prismatic Alloy	Prismatic Rebirth Adaptive Opulent Bond
+Item	1	Perfect Jeweller's Orb	Prismatic Adaptive Death Life Volcanic
+Random	1	Rare Unique Item	Celestial Wisdom Protective Rage Bond
+Item	1	Orb of Chance	Celestial Time Rage Bloodletting Rebirth
+Skill	1	Verisium Manifestations (Level 20)	Rebirth Lightning Ward Cold Soul
+Skill	1	Powered by Verisium (Level 20)	Arcane Earth Ward Vision Soul
+Skill	1	Remnants of Kalguur (Level 20)	Sky Tempest Ward Lightning Soul
+Skill	1	Grim Pillars (Level 20)	Volcanic Earth Ward Momentum Soul
+Skill	1	Bitter Dead (Level 20)	Rebirth Prismatic Ward Toxic Soul
+Skill	1	Conductive Runes (Level 20)	Cyclonic Lightning Vision Vision Life
+Skill	1	Repulsion (Level 20)	Cyclonic Earth Protective Lightning Life
+Skill	1	Frostflame Nova (Level 20)	Cyclonic Lightning Fire Momentum Life
+Skill	1	Fragments Of The Past (Level 20)	Cyclonic Tempest Lightning Toxic Life
+Skill	1	Eternal March (Level 20)	Cyclonic Prismatic Protective Rebirth Life
+Skill	1	Detonate Living (Level 20)	Cyclonic Volcanic Celestial Fire Life
+Item	3	Greater Orb of Transmutation	Volcanic Fire Cold Adaptive Bond
+Item	3	Greater Orb of Augmentation	Rebirth Arcane Electrocuting Adaptive Bond
+Item	1	Warding Rune of Hollowing	Ward Lightning Soul Stone Arcane
+Item	1	Warding Rune of Bodyguards	Ward Protective Oath Stone Prismatic
+Item	1	Warding Rune of Equinox	Ward Tempest Protective Stone Bloodletting
+Item	1	Warding Rune of Obsession	Ward Life Rage Stone Fire
+Item	1	Warding Rune of Armature	Ward Volcanic Bond Stone Vision
+Random	5	Random Currency	Adaptive Opulent Death Tempest Tidal
+Item	1	Uncut Skill Gem (Level 19)	Momentum Fire Electrocuting Cold Prismatic
+Item	1	Uncut Spirit Gem (Level 19)	Momentum Arcane Prismatic Life Tidal
+Item	1	Divine Orb	Death Soul Power Life
+Item	1	Greater Chaos Orb	Oath Electrocuting Rage Volcanic
+Item	1	Greater Exalted Orb	Oath Arcane Bond Prismatic
+Item	1	Greater Regal Orb	Oath Cyclonic Life Moon
+Random	1	Unique Ring	Celestial Sky Cold Wisdom
+Random	1	Unique Belt	Celestial Bond Ward Wisdom
+Random	1	Unique Amulet	Celestial Cold Fire Wisdom
+Item	1	Ancient Rune of Witchcraft	Arcane Bloodletting Celestial Opulent
+Item	1	Ancient Rune of Decay	Toxic Adaptive Arcane Opulent
+Item	1	Ancient Rune of Discovery	Toxic Celestial Sky Opulent
+Item	1	Ancient Rune of Control	Earth Adaptive Moon Opulent
+Item	1	Ancient Rune of Prowess	Sky Momentum Arcane Opulent
+Item	1	Ancient Rune of Shattering	Toxic Tidal Lightning Opulent
+Item	1	Ancient Rune of the Titan	Toxic Bloodletting Rage Opulent
+Item	1	Rune of Confrontation	Sky Tidal Electrocuting Tempest
+Item	1	Rune of Vital Flame	Volcanic Lightning Earth Tempest
+Item	1	Ancient Rune of Mechanism	Toxic Lightning Fire Arcane
+Item	1	Ancient Rune of Blades	Volcanic Cyclonic Stone Rage
+Item	1	Ancient Rune of Extraction	Volcanic Bloodletting Ward Earth
+Item	1	Ancient Rune of Dueling	Volcanic Earth Stone Opulent
+Item	1	Ancient Rune of Retaliation	Volcanic Sky Momentum Opulent
+Item	1	Ancient Rune of Detonation	Toxic Adaptive Tempest Opulent
+Item	1	Ancient Rune of Animosity	Volcanic Momentum Rage Opulent
+Item	1	Ancient Rune of the Horde	Volcanic Bloodletting Momentum Opulent
+Item	1	Ancient Rune of Splinters	Moon Tempest Lightning Opulent
+Item	1	Rune of Reach	Arcane Momentum Lightning Vision
+Item	1	Rune of Consistency	Sky Cyclonic Momentum Vision
+Item	1	Rune of the Blossom	Moon Cyclonic Lightning Protective
+Item	1	Rune of the Prism	Sky Electrocuting Fire Protective
+Item	1	Rune of Foundations	Arcane Cyclonic Fire Protective
+Item	1	Rune of Accumulation	Earth Cyclonic Fire Moon
+Item	1	Rune of Renown	Arcane Electrocuting Fire Life
+Item	1	Rune of Culmination	Moon Prismatic Cold Life
+Item	1	Rune of Liberation	Earth Cyclonic Cold Life
+Item	1	Rune of the Hunt	Earth Electrocuting Cold Volcanic
+Item	1	Rune of Vitality	Moon Electrocuting Cold Adaptive
+Random	1	Unique Jewellery	Toxic Moon Wisdom Cyclonic
+Item	1	Swift Alloy	Adaptive Rebirth Soul Fire
+Item	1	Greater Jeweller's Orb	Prismatic Oath Adaptive Cyclonic
+Item	1	Cyclonic Alloy	Rage Rebirth Tidal Cyclonic
+Item	2	Chaos Orb	Adaptive Oath Fire Rebirth
+Item	3	Orb of Alchemy	Adaptive Moon Tidal Electrocuting
+Item	1	Warding Rune of Symbiosis	Tempest Ward Life Stone
+Item	1	Warding Rune of Salvaging	Cyclonic Ward Moon Stone
+Item	1	Warding Rune of Annihilation	Vision Ward Electrocuting Stone
+Item	1	Warding Rune of Heart	Electrocuting Ward Vision Stone
+Item	1	Warding Rune of Glancing	Tidal Ward Protective Stone
+Item	1	Warding Rune of Stability	Cold Ward Arcane Stone
+Item	3	Gemcutter's Prism	Prismatic Soul Vision Volcanic
+Item	3	Glassblower's Bauble	Prismatic Toxic Tidal Volcanic
+Item	3	Exalted Orb	Adaptive Moon Soul Cyclonic
+Random	1	Unique Sword	Celestial Rage Wisdom Bloodletting
+Random	1	Unique Wand	Celestial Arcane Wisdom Momentum
+Random	1	Unique Two Hand Mace	Celestial Rage Wisdom Tidal
+Random	1	Unique Talisman	Celestial Rage Wisdom Bloodletting
+Random	1	Unique Staff	Celestial Arcane Wisdom Momentum
+Random	1	Unique Spear	Celestial Rage Wisdom Momentum
+Random	1	Unique Shield	Celestial Protective Wisdom Prismatic
+Random	1	Unique Sceptre	Celestial Protective Wisdom Arcane
+Random	1	Unique Quiver	Celestial Protective Wisdom Rage
+Random	1	Unique Quarterstaff	Celestial Rage Wisdom Adaptive
+Random	1	Unique One Hand Mace	Celestial Rage Wisdom Arcane
+Random	1	Unique Focus	Celestial Protective Wisdom Arcane
+Random	1	Unique Crossbow	Celestial Electrocuting Wisdom Momentum
+Random	1	Unique Bow	Celestial Vision Wisdom Momentum
+Support	1	Healing Runes	Electrocuting Prismatic Protective Ward
+Skill	1	Skyfall	Tempest Celestial Protective Ward
+Skill	1	Triskelion Cascade	Cold Celestial Stone Ward
+Skill	1	Runic Reprieve	Bloodletting Prismatic Rebirth Ward
+Skill	1	Leylines	Lightning Celestial Rebirth Ward
+Skill	1	Animus Exchange	Cyclonic Prismatic Electrocuting Ward
+Item	1	Thaumaturgic Flux (Level 18)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 17)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 16)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 15)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 14)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 13)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 12)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 11)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 10)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 9)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 8)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 7)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 6)	Earth Ward Stone
+Item	1	Thaumaturgic Flux (Level 5)	Earth Ward Stone
+Item	1	Orb of Alchemy	Adaptive Rebirth Prismatic
+Item	1	Warding Rune of Nourishment	Rebirth Stone Electrocuting
+Item	1	Warding Rune of Courage	Cold Ward Electrocuting
+Item	1	Warding Rune of Desperation	Bloodletting Stone Electrocuting
+Item	1	Warding Rune of Disintegration	Cold Stone Electrocuting
+Item	1	Warding Rune of Protection	Vision Protective Electrocuting
+Item	1	Warding Rune of Reinforcement	Lightning Ward Electrocuting
+Pile	1	Verisium Pile	Cyclonic Sky Ward
+Item	2	Gemcutter's Prism	Prismatic Celestial Bond
+Skill	1	Rain of Blades	Arcane Sky Tempest
+Support	1	Runic Infusion	Electrocuting Sky Tempest
+Support	1	Runic Extraction	Rebirth Sky Cyclonic
+Support	1	Fist Of Kalguur	Bloodletting Sky Rage
+Skill	1	Wardbound Minions	Tempest Sky Cyclonic
+Skill	1	Voltaic Barrier	Ward Sky Lightning
+Skill	1	Hollow Shell	Arcane Sky Earth
+Skill	1	Explosive Transmutation	Cold Sky Fire
+Skill	1	Animus Splinters	Cold Sky Tempest
+Support	1	Scouring Flame	Volcanic Fire Ward
+Support	1	Runeforged Blades	Volcanic Electrocuting Ward
+Skill	1	Verisium Manifestations	Rebirth Rage Ward
+Skill	1	Powered by Verisium	Arcane Earth Ward
+Skill	1	Remnants of Kalguur	Sky Tidal Ward
+Skill	1	Grim Pillars	Volcanic Cold Ward
+Skill	1	Bitter Dead	Rebirth Cold Ward
+Support	1	Concussive Runes	Cyclonic Prismatic Moon
+Skill	1	Conductive Runes	Cyclonic Lightning Vision
+Skill	1	Repulsion	Cyclonic Earth Protective
+Skill	1	Frostflame Nova	Cyclonic Cold Fire
+Skill	1	Fragments Of The Past	Cyclonic Tidal Lightning
+Skill	1	Eternal March	Cyclonic Cold Protective
+Skill	1	Detonate Living	Cyclonic Cold Celestial
+Item	1	Expansive Alloy	Volcanic Rebirth Tidal
+Item	1	Greater Orb of Transmutation	Momentum Life Cold
+Item	2	Glassblower's Bauble	Prismatic Toxic Tidal
+Item	1	Greater Orb of Augmentation	Momentum Life Tempest
+Item	6	Blacksmith's Whetstone	Rage Adaptive Bloodletting
+Item	1	Protective Alloy	Sky Rebirth Bloodletting
+Item	6	Arcanist's Etcher	Tidal Adaptive Volcanic
+Item	6	Armourer's Scrap	Moon Adaptive Cold
+Item	1	Lesser Jeweller's Orb	Prismatic Arcane Cyclonic
+Item	1	Adaptive Alloy	Earth Rebirth Stone
+Item	2	Runic Alloy	Vision Rebirth Prismatic
+Item	3	Regal Orb	Earth Arcane Tidal
+Item	1	Chaos Orb	Adaptive Tidal Bloodletting
+Item	2	Exalted Orb	Adaptive Arcane Tidal
+Item	3	Artificer's Orb	Stone Vision Prismatic
+Random	1	Unique Helmet	Celestial Tempest Wisdom
+Random	1	Unique Gloves	Celestial Lightning Wisdom
+Random	1	Unique Boots	Celestial Lightning Wisdom
+Random	1	Unique Body Armour	Celestial Prismatic Wisdom
+Item	1	Greater Charging Rune	Protective Ward Fire
+Item	1	Greater Ward Rune	Protective Ward Lightning
+Item	1	Greater Stone Rune	Protective Tidal Celestial
+Item	1	Greater Robust Rune	Rage Vision Rage
+Item	1	Greater Inspiration Rune	Electrocuting Protective Rebirth
+Item	1	Greater Mind Rune	Volcanic Fire Rebirth
+Item	1	Greater Storm Rune	Tidal Cyclonic Vision
+Item	1	Greater Rebirth Rune	Vision Protective Rebirth
+Item	1	Greater Body Rune	Protective Volcanic Stone
+Item	1	Greater Resolve Rune	Tidal Vision Earth
+Item	1	Greater Desert Rune	Rage Cyclonic Earth
+Item	1	Greater Iron Rune	Protective Cyclonic Celestial
+Item	1	Greater Adept Rune	Moon Vision Lightning
+Item	1	Greater Glacial Rune	Moon Cyclonic Rage
+Item	1	Greater Vision Rune	Vision Protective Cold
+Item	1	Charging Rune	Sky Tidal Stone
+Item	4	Blacksmith's Whetstone	Rage Adaptive
+Item	4	Arcanist's Etcher	Tidal Adaptive
+Item	4	Armourer's Scrap	Moon Adaptive
+Item	2	Regal Orb	Cyclonic Celestial
+Item	1	Gemcutter's Prism	Sky Celestial
+Item	1	Glassblower's Bauble	Earth Celestial
+Item	1	Uncut Spirit Gem	Prismatic Celestial
+Item	1	Runic Alloy	Adaptive Rebirth
+Item	2	Orb of Transmutation	Prismatic Moon
+Item	2	Orb of Augmentation	Prismatic Tidal
+Item	2	Artificer's Orb	Volcanic Vision
+Item	1	Ward Rune	Volcanic Fire
+Item	1	Stone Rune	Protective Tidal
+Item	1	Robust Rune	Rage Vision
+Item	1	Inspiration Rune	Electrocuting Protective
+Item	1	Mind Rune	Volcanic Fire
+Item	1	Storm Rune	Tidal Cyclonic
+Item	1	Rebirth Rune	Vision Protective
+Item	1	Body Rune	Protective Volcanic
+Item	1	Resolve Rune	Tidal Vision
+Item	1	Desert Rune	Rage Cyclonic
+Item	1	Iron Rune	Protective Cyclonic
+Item	1	Adept Rune	Moon Vision
+Item	1	Glacial Rune	Moon Cyclonic
+Item	1	Vision Rune	Vision Protective
+Item	1	Lesser Charging Rune	Cyclonic Tidal
+Item	1	Lesser Ward Rune	Arcane Moon
+Item	1	Lesser Mind Rune	Arcane Electrocuting
+Item	1	Lesser Body Rune	Stone Electrocuting
+Item	1	Lesser Stone Rune	Stone Cold
+Item	1	Lesser Robust Rune	Fire Tempest
+Item	1	Lesser Inspiration Rune	Rebirth Cold
+Item	1	Lesser Storm Rune	Lightning Momentum
+Item	1	Lesser Rebirth Rune	Rebirth Moon
+Item	1	Lesser Resolve Rune	Lightning Tempest
+Item	1	Lesser Desert Rune	Fire Momentum
+Item	1	Lesser Iron Rune	Stone Momentum
+Item	1	Lesser Adept Rune	Cold Tempest
+Item	1	Lesser Glacial Rune	Cold Momentum
+Item	1	Lesser Vision Rune	Rebirth Electrocuting
+Item	2	Blacksmith's Whetstone	Fire Stone
+Item	1	Regal Orb	Adaptive Moon
+Item	2	Arcanist's Etcher	Lightning Arcane
+Item	2	Armourer's Scrap	Cold Stone
+Item	1	Exalted Orb	Adaptive Protective
+Item	1	Artificer's Orb	Arcane Tempest
+Item	1	Uncut Support Gem	Momentum Stone
+Item	1	Uncut Skill Gem	Momentum Fire
+Item	1	Orb of Transmutation	Tempest Cold
+Item	1	Orb of Augmentation	Tempest Lightning

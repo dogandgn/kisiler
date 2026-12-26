@@ -5,7 +5,10 @@ using System.Text;
 
 namespace Kisiler;
 
-record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null,bool Recipe=false);
+record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null,bool Recipe=false,RewardLabel? Reward=null)
+{
+    public string MissingPrice=>Reward is {Name.Length:0}?Ui.Unreadable:Ui.UnknownPrice;
+}
 record Shape(string[] Keys, float[] Hue,float[] Contrast);
 sealed partial class Vision
 {
@@ -188,6 +191,10 @@ sealed partial class Vision
     public Hit[] Scan(bool angeOnly=false)
     {
         if(angeOnly)return Exchange().OrderBy(h=>h.Box.Y).ThenBy(h=>h.Box.X).ToArray();
+        // Even when all rewards are unpriced the panel is still Expedition.
+        // Do not reinterpret runes or HUD elements as stash/Ange items.
+        var recipes=Recipes();
+        if(recipes.Count>0)return recipes.ToArray();
         int panel=Math.Min(W/2,S(680)),pad=S(6);
         var slots=Slots(pad,panel,S(86),Math.Min(H-pad,S(861)))
             .Concat(Slots(W-panel,W-pad,S(554),Math.Min(H-pad,S(881))))
@@ -198,10 +205,7 @@ sealed partial class Vision
             if(selected.Any(a=>a.Contains(b.X+b.Width/2,b.Y+b.Height/2)))continue;
             selected.Add(b);
         }
-        // These two lists are mutually exclusive. HUD details on the paused
-        // Expedition screen can resemble individual exchange rectangles.
-        var rows=Recipes().ToList();
-        if(rows.Count==0)rows=Exchange();
+        var rows=Exchange();
         var found=selected.AsParallel().WithDegreeOfParallelism(Math.Min(6,Environment.ProcessorCount))
             .Select(r=>Read(r)).OfType<Hit>().AsSequential().Where(h=>!rows.Any(q=>q.Box.IntersectsWith(h.Box))).Concat(rows).ToList();
         var more=GridCells(found).AsParallel().WithDegreeOfParallelism(Math.Min(6,Environment.ProcessorCount))
