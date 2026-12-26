@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using static HoverPrice.Style;
+using static Kisiler.Style;
 
-namespace HoverPrice;
+namespace Kisiler;
 
 sealed partial class Dashboard
 {
@@ -45,7 +45,7 @@ sealed partial class Dashboard
         Activated+=(_,_)=>{if(pending!=null&&!delivering)BeginInvoke(Deliver);};
     }
     void Deliver(){
-        if(IsDisposed||pending==null||delivering||!Enabled||!ContainsFocus||WindowState==FormWindowState.Minimized||Game.Focused()!=0)return;
+        if(takingScreenshot||IsDisposed||pending==null||delivering||!Enabled||!ContainsFocus||WindowState==FormWindowState.Minimized||Game.Focused()!=0)return;
         delivering=true;
         try{
             using var dialog=new UpdatePrompt(pending,prefs.Auto);
@@ -71,7 +71,7 @@ abstract class UpdateForm:PanelWindow
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         ShowInTaskbar=false;MaximizeBox=false;MinimizeBox=false;ShowIcon=false;
         DoubleBuffered=true;BackColor=Bg;ForeColor=Ink;
-        ClientSize=new(S(W),S(height));Text="HoverPrice  "+Updates.Current;
+        ClientSize=new(S(W),S(height));Text="KİŞİLER  "+Updates.Current;
     }
     protected TControl Put<TControl>(TControl c,int x,int y,int w,int h) where TControl:Control{
         c.TabIndex=Controls.Count;
@@ -202,14 +202,14 @@ sealed partial class UpdateSettings:UpdateForm
         Style.Text(g,T("Tara","Scan"),26,156,170,23,12,Ink);
         Style.Text(g,T("Temizle","Clear"),W/2+6,156,170,23,12,Ink);
         Style.Text(g,T("GÜNCELLEMELER","UPDATES"),26,228,166,25,12,Gold,true);
-        Style.Text(g,"HoverPrice   "+Updates.Current,W-186,228,160,25,12,Dim,true,true);
+        Style.Text(g,"KİŞİLER   "+Updates.Current,W-186,228,160,25,12,Dim,true,true);
         PanelBox(g,25,256,W-50,157,6,Style.Panel,Border,true);
         Style.Text(g,Preferences.Auto?T("Oyun ön plandayken kurulum bekler.","Installation waits while the game is in focus."):
             T("Kurulum için önce onay istenir.","You choose when to install."),26,421,W-52,24,13,Dim);
         var s=message.Value;
         if(s==""&&!string.IsNullOrEmpty(Preferences.Skip))s=T("Atlanan sürüm  ·  ","Skipped version  ·  ")+Preferences.Skip;
         Style.Text(g,s,26,449,W-52,32,13,Gold,true);
-        Title(g,"GitHub   ·   dogandgn / poe2-hoverprice",12,537,W-24,21,11,Dim);
+        Title(g,"GitHub   ·   dogandgn / kisiler",12,537,W-24,21,11,Dim);
     }
 }
 
@@ -260,7 +260,7 @@ sealed class UpdatePrompt:UpdateForm
             status=ex switch{
                 System.Security.Cryptography.CryptographicException or InvalidDataException=>T("Paket doğrulanamadı. Kurulum durduruldu.","Package verification failed. Installation blocked."),
                 HttpRequestException or OperationCanceledException=>T("İndirme kesildi. Yeniden dene.","Download interrupted. Try again."),
-                InvalidOperationException=>T("Uygulamayı önde tut veya manuel indir.","Keep HoverPrice in focus or download manually."),
+                InvalidOperationException=>T("Uygulamayı önde tut veya manuel indir.","Keep KİŞİLER in focus or download manually."),
                 _=>T("Kurulum yapılamadı. Manuel indirmeyi dene.","Cannot install. Try a manual download.")
             };
             Caption(Install,T("Tekrar dene","Try again"));Caption(Later,T("Daha sonra","Later"));
@@ -279,7 +279,7 @@ sealed class UpdatePrompt:UpdateForm
         using var ink=new SolidBrush(Ink);
         using var format=new StringFormat{Trimming=StringTrimming.EllipsisWord,FormatFlags=StringFormatFlags.LineLimit};
         g.DrawString(offer.Package.Notes,font,ink,new RectangleF(37,155,W-74,92),format);
-        Style.Text(g,status.Length>0?status:T("Kurulumdan sonra HoverPrice yeniden açılır.","HoverPrice will restart after installation."),26,260,W-52,30,13,status.Length==0?Dim:Gold);
+        Style.Text(g,status.Length>0?status:T("Kurulumdan sonra KİŞİLER yeniden açılır.","KİŞİLER will restart after installation."),26,260,W-52,30,13,status.Length==0?Dim:Gold);
         if(working){using var pen=new Pen(Mint,3);g.DrawLine(pen,26,293,26+(W-52)*percent/100,293);}
         Title(g,T("GitHub Releases   ·   İmza doğrulandı","GitHub Releases   ·   Signature verified"),12,446,W-24,23,12,Dim);
     }

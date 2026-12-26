@@ -1,5 +1,5 @@
-using static HoverPrice.Style;
-namespace HoverPrice;
+using static Kisiler.Style;
+namespace Kisiler;
 
 // Keep Windows menu navigation, but use the same surface and selection colours as the panel.
 sealed class LeaguePicker : Button

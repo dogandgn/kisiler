@@ -1,4 +1,4 @@
-namespace HoverPrice;
+namespace Kisiler;
 
 // Only the narrow white, black-outlined stack font is read. Numbers are never inferred from price.
 sealed class Label

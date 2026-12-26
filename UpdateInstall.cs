@@ -2,13 +2,16 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Security.Cryptography;
 
-namespace HoverPrice;
+namespace Kisiler;
 
 // The running program is never modified by a downloader. A copy of this build performs
 // a second signature check and a same-volume swap after the original process exits.
 internal static class UpdateInstall
 {
-    const string App="HoverPrice.exe",Helper="Update.exe",Old="previous.bak",Next="next.bin",Zip="download.zip",Manifest="manifest.json";
+    const string App="KİŞİLER.exe",Legacy="HoverPrice.exe",Helper="Update.exe",Old="previous.bak",Next="next.bin",Zip="download.zip",Manifest="manifest.json";
+    // Versions 1.4 and 1.5 replace their EXE in place. Preserve the name of that
+    // installation, including its existing Windows shortcuts, on later upgrades.
+    internal static bool SupportedName(string? name)=>name is App or Legacy;
     static string Stage(string folder,Guid nonce)=>Path.Combine(folder,".hoverprice-"+nonce.ToString("N"));
     static string Signal(Guid id)=>@"Local\HoverPrice-ready-"+id.ToString("N");
     static string Hash(Stream s)=>Convert.ToHexString(SHA256.HashData(s));
@@ -43,7 +46,7 @@ internal static class UpdateInstall
     internal static async Task Begin(Offer offer,CancellationToken token,IProgress<int> progress,Func<bool> canRestart)
     {
         var current=Environment.ProcessPath!;
-        if(!Path.GetFileName(current).Equals(App,StringComparison.OrdinalIgnoreCase)||Link(current)||
+        if(!SupportedName(Path.GetFileName(current))||Link(current)||
            !Updates.Newer(offer.Package.Tag,Updates.Current))throw new InvalidOperationException();
         var p=Updates.Verify(offer.Manifest,offer.Package.Tag);
         Guid id=Guid.NewGuid();
@@ -59,7 +62,7 @@ internal static class UpdateInstall
             },token);
             token.ThrowIfCancellationRequested();
             if(!canRestart()||Game.Focused()!=0)throw new InvalidOperationException();
-            using var helper=Start(Path.Combine(dir,Helper),"--apply",Environment.ProcessId.ToString(),id.ToString("N"),p.Tag);
+            using var helper=Start(Path.Combine(dir,Helper),"--apply",Environment.ProcessId.ToString(),id.ToString("N"),p.Tag,Path.GetFileName(current));
         }catch{Cleanup(dir);throw;}
     }
     static void Cleanup(string dir)
@@ -97,13 +100,13 @@ internal static class UpdateInstall
     }
     internal static int Apply(string[] args)
     {
-        if(args.Length!=4||!int.TryParse(args[1],out int parent)||!Guid.TryParseExact(args[2],"N",out var id)||
+        if(args.Length!=5||!SupportedName(args[4])||!int.TryParse(args[1],out int parent)||!Guid.TryParseExact(args[2],"N",out var id)||
            !Updates.Newer(args[3],Updates.Current))return 2;
         var self=Environment.ProcessPath!;
         var dir=Path.GetDirectoryName(self)!;
         var root=Path.GetDirectoryName(dir);
         if(root==null||dir!=Stage(root,id)||Path.GetFileName(self)!=Helper||Link(dir))return 2;
-        string target=Path.Combine(root,App),next=Path.Combine(dir,Next),backup=Path.Combine(dir,Old);
+        string target=Path.Combine(root,args[4]),next=Path.Combine(dir,Next),backup=Path.Combine(dir,Old);
         bool replaced=false,canRestart=false;
         using var ready=new EventWaitHandle(false,EventResetMode.ManualReset,Signal(id),out bool fresh);
         if(!fresh)return 2;

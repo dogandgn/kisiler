@@ -5,8 +5,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>HoverPrice</RootNamespace>
-    <StartupObject>HoverPrice.RepaintChecks</StartupObject>
+    <RootNamespace>Kisiler</RootNamespace>
+    <StartupObject>Kisiler.RepaintChecks</StartupObject>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>

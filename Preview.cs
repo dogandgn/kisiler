@@ -1,5 +1,5 @@
-using static HoverPrice.Style;
-namespace HoverPrice;
+using static Kisiler.Style;
+namespace Kisiler;
 sealed class Preview:Form
 {
     readonly Bitmap frame;
@@ -12,7 +12,7 @@ sealed class Preview:Form
     {
         frame=bmp;hits=results;book=data;offline=cached;
         BackColor=Bg;DoubleBuffered=true;KeyPreview=true;
-        Text="HoverPrice    /    "+Ui.PreviewTitle+"    ·    "+data.League;
+        Text=Ui.Name+"    /    "+Ui.PreviewTitle+"    ·    "+data.League;
         StartPosition=FormStartPosition.CenterParent;
         var area=Screen.PrimaryScreen!.WorkingArea;
         Size=new Size(Math.Min(area.Width-32,1360),Math.Min(area.Height-64,852));
@@ -63,7 +63,7 @@ sealed class Preview:Form
         var g=e.Graphics;var pic=Picture;float d=Dpi(this);int w=(int)(ClientSize.Width/d);
         g.DrawImage(frame,pic);
         using var pen=new Pen(Color.FromArgb(170,Mint),1.3f);
-        foreach(var h in hits)if(h.Ange)Badges.Draw(g,Display(h),h,book);else g.DrawRectangle(pen,Display(h));
+        foreach(var h in hits)if(h.Ange||h.Recipe)Badges.Draw(g,Display(h),h,book);else g.DrawRectangle(pen,Display(h));
         var state=g.Save();Prepare(g,d);
         var msg=hits.Length==0?Ui.NoHits:Dashboard.Totals(hits);
         Style.Text(g,msg,14,6,w-90,32,13,Mint,true);

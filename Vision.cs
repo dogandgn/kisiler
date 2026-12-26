@@ -3,13 +3,13 @@ using System.Runtime.InteropServices;
 using System.Numerics;
 using System.Text;
 
-namespace HoverPrice;
+namespace Kisiler;
 
-record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null);
+record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null,bool Recipe=false);
 record Shape(string[] Keys, float[] Hue,float[] Contrast);
 sealed partial class Vision
 {
-    internal static Stream Resource(string name) => typeof(Vision).Assembly.GetManifestResourceStream("HoverPrice."+name)!;
+    internal static Stream Resource(string name) => typeof(Vision).Assembly.GetManifestResourceStream("Kisiler."+name)!;
     static readonly Shape[] library=Load();
     static readonly int[] pixels=(from y in Enumerable.Range(0,16) from x in Enumerable.Range(0,16)
         where !(y<=5 && x<10) && !(y>=10 && x>=10) select y*16+x).ToArray();
@@ -43,7 +43,7 @@ sealed partial class Vision
     {
         if(live!=null)names=names.Concat(live.Items.Where(k=>!Book.Seed.Items.ContainsKey(k.Key)).Select(q=>(q.Key,Canon(q.Value.Name)))).ToArray();
         W=bmp.Width; H=bmp.Height;
-        if(W<500||H<300||W>10000||H>5000) throw new ArgumentException(Ui.ScreenTitle);
+        if(W<500||H<300||W>10000||H>5000) throw new ArgumentOutOfRangeException(nameof(bmp));
         scale=Math.Min(H/1080d,W/1350d);
         rgb=new int[W*H];blue=new byte[rgb.Length];
         var locked=bmp.LockBits(new(0,0,W,H),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
@@ -198,7 +198,10 @@ sealed partial class Vision
             if(selected.Any(a=>a.Contains(b.X+b.Width/2,b.Y+b.Height/2)))continue;
             selected.Add(b);
         }
-        var rows=Exchange();
+        // These two lists are mutually exclusive. HUD details on the paused
+        // Expedition screen can resemble individual exchange rectangles.
+        var rows=Recipes().ToList();
+        if(rows.Count==0)rows=Exchange();
         var found=selected.AsParallel().WithDegreeOfParallelism(Math.Min(6,Environment.ProcessorCount))
             .Select(r=>Read(r)).OfType<Hit>().AsSequential().Where(h=>!rows.Any(q=>q.Box.IntersectsWith(h.Box))).Concat(rows).ToList();
         var more=GridCells(found).AsParallel().WithDegreeOfParallelism(Math.Min(6,Environment.ProcessorCount))

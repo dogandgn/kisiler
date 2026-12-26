@@ -1,5 +1,5 @@
 using System.Text.Json;
-namespace HoverPrice;
+namespace Kisiler;
 
 internal sealed record Shortcuts(Keys Scan=Keys.F7,Keys Clear=Keys.F8)
 {

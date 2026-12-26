@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-namespace HoverPrice;
+namespace Kisiler;
 
 // Per-window input, armed while the Ange view (or its first scan) is active.
 // Raw mouse notifications do not suppress input or send anything to the game.
@@ -19,7 +19,8 @@ internal static class MouseNotice
         Device d=new(){Page=1,Usage=2,Target=target,Flags=target==IntPtr.Zero?1U:0x100U};
         return RegisterRawInputDevices(ref d,1,(uint)Marshal.SizeOf<Device>());
     }
-    public static bool DismissKey()=>GetAsyncKeyState((int)Keys.Escape)<0 ||
+    public static bool Escape()=>GetAsyncKeyState((int)Keys.Escape)<0;
+    public static bool DismissKey()=>Escape() ||
         GetAsyncKeyState((int)Keys.Space)<0 || GetAsyncKeyState((int)Keys.I)<0;
     public static bool Shift()=>GetAsyncKeyState((int)Keys.ShiftKey)<0;
     static readonly uint bytes=(uint)Marshal.SizeOf<Packet>(),header=(uint)Marshal.SizeOf<Header>();
@@ -39,12 +40,17 @@ sealed class AngeInput
     internal Rectangle Area {get;private set;}
     internal Rectangle Menu {get;private set;}
     public bool Armed=>!Area.IsEmpty;
-    bool categoryDown,dragging,middleDown,shiftHeld,shiftScrolled,entered;
+    bool categoryDown,dragging,middleDown,shiftHeld,shiftScrolled,entered,recipes;
     long outsideSince;
-    public void Reset(){Area=Menu=Rectangle.Empty;categoryDown=dragging=middleDown=shiftHeld=shiftScrolled=entered=false;outsideSince=0;}
+    public void Reset(){Area=Menu=Rectangle.Empty;recipes=categoryDown=dragging=middleDown=shiftHeld=shiftScrolled=entered=false;outsideSince=0;}
     public void Arm(Rectangle client,IEnumerable<Hit> hits)
     {
         Reset();
+        if(hits.Any(h=>h.Recipe)){
+            recipes=true;
+            Area=client;
+            return;
+        }
         var list=hits.Where(h=>h.Ange).Select(h=>h.Box).ToArray();
         if(list.Length==0)return;
         int left=list.Min(r=>r.Left)+client.Left;
@@ -57,7 +63,7 @@ sealed class AngeInput
     }
     internal bool Outside(Point pt,long now)
     {
-        if(!Armed)return false;
+        if(!Armed||recipes)return false;
         if(Area.Contains(pt)){entered=true;outsideSince=0;return false;}
         if(outsideSince==0)outsideSince=now;
         return now-outsideSince>=(entered?350:3000);
@@ -65,7 +71,7 @@ sealed class AngeInput
     // One Shift press can authorize at most one read, on release, even for a long scroll.
     public ActionKind Shift(bool down,Point pt)
     {
-        if(!Armed||shiftHeld==down)return ActionKind.Ignore;
+        if(!Armed||recipes||shiftHeld==down)return ActionKind.Ignore;
         shiftHeld=down;
         if(down||!shiftScrolled)return ActionKind.Ignore;
         shiftScrolled=false;
@@ -74,6 +80,7 @@ sealed class AngeInput
     public ActionKind Mouse(ushort flags,Point pt,bool shift=false)
     {
         if(!Armed)return ActionKind.Ignore;
+        if(recipes)return (flags&0xc15)!=0?ActionKind.Clear:ActionKind.Ignore;
         if((flags&0xc00)!=0)
         {
             categoryDown=dragging=false;

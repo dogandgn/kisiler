@@ -2,12 +2,15 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <AssemblyName>HoverPrice</AssemblyName>
+    <AssemblyName>KİŞİLER</AssemblyName>
+    <RootNamespace>Kisiler</RootNamespace>
+    <Product>KİŞİLER</Product>
+    <AssemblyTitle>KİŞİLER</AssemblyTitle>
     <ApplicationIcon>price.ico</ApplicationIcon>
     <PublishSingleFile Condition="'$(RuntimeIdentifier)'=='win-x64'">true</PublishSingleFile>
     <SelfContained>false</SelfContained>

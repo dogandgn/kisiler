@@ -1,7 +1,7 @@
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
-namespace HoverPrice;
+namespace Kisiler;
 
 static class RepaintChecks
 {
@@ -10,7 +10,7 @@ static class RepaintChecks
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
     [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h,IntPtr dc);
     [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dest,int x,int y,int w,int h,IntPtr source,int a,int b,int op);
-    static readonly string Folder=Path.Combine(Path.GetTempPath(),"HoverPrice-ui-"+Guid.NewGuid().ToString("N"));
+    static readonly string Folder=Path.Combine(Path.GetTempPath(),"Kisiler-ui-"+Guid.NewGuid().ToString("N"));
     static string? output;
     static int frames,buttons;
     static void Check(bool pass,string msg){if(!pass)throw new InvalidOperationException(msg);}
@@ -117,10 +117,15 @@ static class RepaintChecks
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        RewardChecks.Run();
         if(args.Length>0)output=Directory.CreateDirectory(args[0]).FullName;
         using var host=new Form{ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=new(-3500,-2500)};
         host.Show();Application.DoEvents();
         using var app=new Dashboard(true,new Prices(Folder));Show(app);
+        Check(app.Text.StartsWith("KİŞİLER "),"product title");
+        Check(UpdateInstall.SupportedName("HoverPrice.exe")&&UpdateInstall.SupportedName("KİŞİLER.exe")
+            &&!UpdateInstall.SupportedName("../KİŞİLER.exe"),"updater target names");
+        ScreenshotChecks.Run(app);
         foreach(var (dpi,area) in new[]{(96,new Size(1920,1032)),(120,new Size(1920,1032)),
             (144,new Size(1920,1032)),(168,new Size(2560,1392)),(192,new Size(3840,2100)),
             (96,new Size(1366,720)),(144,new Size(1280,680))}){
@@ -130,9 +135,11 @@ static class RepaintChecks
             var work=new Size(Math.Min(available.Width,area.Width),Math.Min(available.Height,area.Height));
             string name=$"dpi-{dpi}-{work.Height}";
             app.Fit(dpi,work);app.LayoutUI();app.Turkish.PerformClick();
+            Check(app.Screenshot.Text=="Ekran görüntüsü al","Turkish capture action");
             Repaint(app);Inspect(app,name+"-dashboard",true);
             Check(app.Height<=work.Height,"work area overflow");
             app.LayoutUI(372);app.English.PerformClick();app.Units[1].Checked=true;app.Search.Text="Vaal Orb";
+            Check(app.Screenshot.Text=="Take screenshot","English capture action");
             Repaint(app);Inspect(app,name+"-narrow",true);
             app.LayoutUI();app.Search.Clear();app.Units[0].Checked=true;app.Turkish.PerformClick();
             Settings(app,dpi,work,name);

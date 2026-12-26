@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-namespace HoverPrice;
+namespace Kisiler;
 static class Style
 {
     public static Color C(string hex)=>ColorTranslator.FromHtml("#"+hex);
@@ -99,7 +99,7 @@ static class Style
         Surface(g,w,179);
         bool known=b.Items.TryGetValue(h.Key,out var q)&&q.Value>0;
         string name=q?.Name??Book.Seed.Items.GetValueOrDefault(h.Key)?.Name??Ui.Item;
-        Text(g,(h.Ange?"ANGE":h.Inventory?"INVENTORY":"STASH")+"   /   "+h.Key.Split('/')[0],14,10,212,20,11,Dim,true);
+        Text(g,(h.Recipe?"EXPEDITION":h.Ange?"ANGE":h.Inventory?"INVENTORY":"STASH")+"   /   "+h.Key.Split('/')[0],14,10,212,20,11,Dim,true);
         Text(g,h.Variants!=null?Ui.Variants:h.Ange?"× 1":h.Quantity is int qty?"× "+qty:Ui.Unknown,211,10,90,20,12,Dim,true,true);
         if(h.Variants is {} alt)name=alt.Length>3?name.Split(" (Level")[0]:Ui.Similar;
         Title(g,name,12,28,292,29,Math.Clamp(528f/name.Length,12,19),Gold);

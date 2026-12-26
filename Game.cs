@@ -1,10 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace HoverPrice;
+namespace Kisiler;
 
 internal static class Game
 {
+    internal const string Title="Path of Exile 2";
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string? className,string title);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h,int command);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder title,int length);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rectangle rect);
@@ -26,7 +32,17 @@ internal static class Game
         var h=GetForegroundWindow(); if(h==IntPtr.Zero)return IntPtr.Zero;
         var title=new StringBuilder(128);
         GetWindowText(h,title,title.Capacity);
-        return title.ToString().Trim().Equals("Path of Exile 2",StringComparison.OrdinalIgnoreCase)?h:IntPtr.Zero;
+        return title.ToString().Trim().Equals(Title,StringComparison.OrdinalIgnoreCase)?h:IntPtr.Zero;
+    }
+    internal static IntPtr FindVisible()
+    {
+        var h=FindWindow(null,Title);
+        return h!=0&&IsWindowVisible(h)?h:0;
+    }
+    internal static void BringForward(IntPtr h)
+    {
+        if(IsIconic(h))ShowWindowAsync(h,9); // SW_RESTORE
+        SetForegroundWindow(h);
     }
     internal static Rectangle Bounds(IntPtr h)
     {
@@ -34,7 +50,7 @@ internal static class Game
         if(!GetClientRect(h,out Rectangle box)||!ClientToScreen(h,ref origin))return Rectangle.Empty;
         return new(origin,box.Size);
     }
-    // One frame for an explicit scan shortcut, Shift-scroll gesture or bound mouse button press.
+    // One frame for an explicit capture button, shortcut or bound gesture.
     internal static Bitmap CaptureOnce(IntPtr h,Rectangle box)
     {
         if(box.Width<500||box.Height<300||box.Width>10000||box.Height>5000||box.Width*(long)box.Height>40000000)throw new InvalidOperationException();
@@ -42,12 +58,22 @@ internal static class Game
         try
         {
             using var g=Graphics.FromImage(bitmap);
-            if(h==0 || GetForegroundWindow()!=h || Bounds(h)!=box)throw new InvalidOperationException();
+            if(h==0 || Focused()!=h || Bounds(h)!=box)throw new InvalidOperationException();
             g.CopyFromScreen(box.Location,Point.Empty,box.Size,CopyPixelOperation.SourceCopy);
+            if(Focused()!=h || Bounds(h)!=box)throw new InvalidOperationException();
             return bitmap;
         }
         catch{bitmap.Dispose();throw;}
     }
+}
+
+// The preview tests supply an isolated window, without touching the user's desktop.
+internal class ScreenshotSource
+{
+    internal virtual IntPtr Find()=>Game.FindVisible();
+    internal virtual void Activate(IntPtr h)=>Game.BringForward(h);
+    internal virtual IntPtr Focused()=>Game.Focused();
+    internal virtual Bitmap Read(IntPtr h,Rectangle bounds)=>Game.CaptureOnce(h,bounds);
 }
 
 sealed class OverlaySession

@@ -1,5 +1,5 @@
-using static HoverPrice.Style;
-namespace HoverPrice;
+using static Kisiler.Style;
+namespace Kisiler;
 
 internal static class Program
 {
@@ -13,7 +13,7 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Ui.English=new Prices().LoadEnglish();
         using var singleton=new Mutex(true,"Local\\HoverPrice.PoE2.v1",out bool fresh);
-        if(!fresh){MessageBox.Show(Ui.AlreadyOpen,"HoverPrice");return 1;}
+        if(!fresh){MessageBox.Show(Ui.AlreadyOpen,Ui.Name);return 1;}
         var window=new Dashboard();
         window.Shown+=(_,_)=>UpdateInstall.Ready(args);
         Application.Run(window);
@@ -83,7 +83,7 @@ sealed partial class Dashboard:PanelWindow
     internal readonly LeaguePicker League=new(){TabIndex=0};
     internal readonly UnitButton[] Units=Enum.GetValues<UnitMode>().Select(m=>new UnitButton(m)).ToArray();
     internal readonly ActionButton Turkish=new("TR"){TabIndex=9,AccessibleName="Türkçe"},English=new("EN"){TabIndex=10,AccessibleName="English"};
-    internal readonly ActionButton Reload=new(Ui.Reload){TabIndex=1},Import=new(Ui.Import){TabIndex=7},PlayButton=new(Ui.Play,true){TabIndex=8};
+    internal readonly ActionButton Reload=new(Ui.Reload){TabIndex=1},Screenshot=new(Ui.Screenshot){TabIndex=7},PlayButton=new(Ui.Play,true){TabIndex=8};
     internal readonly TextBox Search=new(){PlaceholderText=Ui.SearchHint,AccessibleName=Ui.SearchName,BackColor=Style.Panel,ForeColor=Ink,BorderStyle=BorderStyle.None,TabIndex=6,MaxLength=96,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.CustomSource};
     internal string SearchResult="";
     internal void UpdateSearch(bool refresh=false)
@@ -117,12 +117,12 @@ sealed partial class Dashboard:PanelWindow
         test=testMode;prices=storage??new();
         Ui.English=prices.LoadEnglish();
         AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.FixedSingle;
-        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text="HoverPrice "+Updates.Current[1..]+"   ·   PoE 2";KeyPreview=true;
+        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text=Ui.Name+" "+Updates.Current[1..]+"   ·   PoE 2";KeyPreview=true;
         if(!testMode){using var icon=Vision.Resource("price.ico");Icon=new Icon(icon);}
         BackColor=Bg;ForeColor=Ink;DoubleBuffered=true;
         data=prices.Load(prices.Current());
         League.SelectedIndex=Array.IndexOf(Prices.Leagues,data.League);
-        Controls.AddRange([League,Reload,Import,PlayButton,Search,Turkish,English]);
+        Controls.AddRange([League,Reload,Screenshot,PlayButton,Search,Turkish,English]);
         Shortcuts.Current=Shortcuts.Load(prices.Folder);
         SetupUpdates();
         Turkish.Click+=(_,_)=>SetLanguage(false);
@@ -148,7 +148,7 @@ sealed partial class Dashboard:PanelWindow
             if(!test)StartRefresh(false);
         };
         Reload.Click+=(_,_)=>StartRefresh(true);
-        Import.Click+=async (_,_)=>await FromFile();
+        Screenshot.Click+=async (_,_)=>await TakeScreenshot();
         PlayButton.Click+=(_,_)=>WindowState=FormWindowState.Minimized;
         KeyDown+=(_,e)=>{
             if(e.Control&&e.KeyCode==Keys.F){Search.Focus();Search.SelectAll();e.SuppressKeyPress=true;}
@@ -166,7 +166,8 @@ sealed partial class Dashboard:PanelWindow
         Turkish.Primary=!english;English.Primary=english;
         Turkish.AccessibleDescription=English.AccessibleDescription=english?"Current language, English":"Seçili dil, Türkçe";
         Reload.Text=Reload.AccessibleName=Ui.Reload;
-        Import.Text=Import.AccessibleName=Ui.Import;
+        Screenshot.Text=Screenshot.AccessibleName=Ui.Screenshot;
+        Screenshot.AccessibleDescription=Ui.ScreenshotHelp;
         PlayButton.Text=PlayButton.AccessibleName=Ui.Play;
         League.Localize();
         foreach(var unit in Units)unit.Localize();
@@ -193,7 +194,7 @@ sealed partial class Dashboard:PanelWindow
             Units[i].SetBounds(S(x),S(224),S(25+(width-46)*(i+1)/4-x-4),S(34));
         }
         Search.SetBounds(S(37),S(434),S(width-114),S(23));
-        Import.SetBounds(S(25),S(498),S(width/2-29),S(43));
+        Screenshot.SetBounds(S(25),S(498),S(width/2-29),S(43));
         PlayButton.SetBounds(S(width/2+4),S(498),S(width/2-28),S(43));
     }
     protected override void Relayout()=>LayoutUI();
@@ -209,7 +210,7 @@ sealed partial class Dashboard:PanelWindow
         int w=(int)Math.Round(ClientSize.Width/factor);
         Surface(g,w,(int)Math.Round(ClientSize.Height/factor));
         Mark(g,w/2,19);
-        Title(g,"HOVERPRICE",0,29,w,32,w<410?21:24,Gold);
+        Title(g,Ui.Name,0,29,w,32,w<410?21:24,Gold);
         Rule(g,27,70,w-54);
         Style.Text(g,Ui.LeagueHeading,26,80,115,25,11,Gold,true);
         string market=Busy?Ui.Updating:Offline?Ui.Offline:data.Old?Ui.Stale:Ui.Ready;
@@ -307,6 +308,7 @@ sealed partial class Dashboard:PanelWindow
     {
         if(!Busy && Now>=allowReload&&!Reload.Enabled)Reload.Enabled=true;
         if(!Busy && Now>=refreshDue)StartRefresh(false);
+        if(takingScreenshot)return;
         var game=Game.Focused();
         if(game!=lastGame)
         {
@@ -394,23 +396,56 @@ sealed partial class Dashboard:PanelWindow
         catch(Exception){if(!IsDisposed&&version==captureVersion){Clear();Note(Ui.CaptureError,3500);}}
         finally{if(!IsDisposed&&version==captureVersion){scanning=false;if(!ange.Armed)Listen(false);}}
     }
-    internal static string Totals(Hit[] hits)=>string.Join("   ·   ",hits.GroupBy(h=>h.Ange?"Ange":h.Inventory?"Inventory":"Stash").Select(g=>g.Key+" "+g.Count()));
+    internal static string Totals(Hit[] hits)=>string.Join("   ·   ",hits.GroupBy(h=>h.Recipe?"Expedition":h.Ange?"Ange":h.Inventory?"Inventory":"Stash").Select(g=>g.Key+" "+g.Count()));
     internal static MessageText Summary(Hit[] hits)=>hits.Length==0?Ui.RetryScan:Ui.Summary.With(Totals(hits));
-    async Task FromFile()
+    bool takingScreenshot;
+    internal ScreenshotSource Source=new();
+    internal async Task TakeScreenshot()
     {
-        using var dlg=new OpenFileDialog{Filter=Ui.ScreenFilter+"|*.png;*.jpg;*.jpeg;*.bmp",Title=Ui.ScreenTitle};
-        if(dlg.ShowDialog(this)!=DialogResult.OK)return;
-        Import.Enabled=false;Status=Ui.Reading;Invalidate();
+        if(takingScreenshot)return;
+        var h=Source.Find();
+        if(h==0){Note(Ui.NoGame);return;}
+        takingScreenshot=true;
+        Unregister();Clear();lastGame=0;active=false;
+        int version=captureVersion;
+        Screenshot.Enabled=false;Status=Ui.WaitGame;Refresh();
+        bool Cancelled()=>IsDisposed||version!=captureVersion||MouseNotice.Escape();
         try
         {
-            using var file=new Bitmap(dlg.FileName);
-            var hits=await Task.Run(()=>new Vision(file,data).Scan());
-            if(IsDisposed)return;
+            Source.Activate(h);
+            // Wait for focus and rendering, never poll the screen for images.
+            long deadline=Now+1600;
+            while(Source.Focused()!=h&&Now<deadline&&!Cancelled())await Task.Delay(40);
+            if(Cancelled()){if(!IsDisposed)Note(Ui.Cancelled);return;}
+            if(Source.Focused()!=h){Note(Ui.FocusFailed);return;}
+            var box=Game.Bounds(h);
+            for(int i=0;i<12;i++){
+                await Task.Delay(50);
+                if(Cancelled()||Source.Focused()!=h||Game.Bounds(h)!=box){
+                    if(!IsDisposed)Note(Ui.Cancelled);
+                    return;
+                }
+            }
+            Game.DwmFlush();
+            using var frame=Source.Read(h,box);
+            var book=data;
+            Status=Ui.Reading;Invalidate();
+            var hits=await Task.Run(()=>new Vision(frame,book).Scan());
+            if(Cancelled()||Source.Focused()!=h||!Enabled){
+                if(!IsDisposed)Note(Ui.Cancelled);
+                return;
+            }
             Status=hits.Length==0?Ui.EmptyImage:Ui.Preview.With(Totals(hits));
-            using var demo=new Preview(file,hits,data,Offline);
-            demo.ShowDialog(this);
+            using var preview=new Preview(frame,hits,book,Offline);
+            preview.ShowDialog(this);
         }
-        catch(Exception){Status=Ui.FileError;}
-        finally{if(!IsDisposed){Import.Enabled=true;Invalidate();}}
+        catch(Exception){if(!IsDisposed)Note(Ui.CaptureError);}
+        finally{
+            takingScreenshot=false;
+            if(!IsDisposed){
+                Screenshot.Enabled=true;Invalidate();
+                if(pending!=null)BeginInvoke(Deliver);
+            }
+        }
     }
 }

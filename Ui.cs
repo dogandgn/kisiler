@@ -1,5 +1,5 @@
 using System.Globalization;
-namespace HoverPrice;
+namespace Kisiler;
 
 // Resolve saved messages at paint time so existing status and scan counts switch too.
 internal readonly record struct MessageText(string Tr,string En)
@@ -10,14 +10,16 @@ internal readonly record struct MessageText(string Tr,string En)
 
 internal static class Ui
 {
+    internal const string Name="KİŞİLER";
     internal static bool English { get; set; }
     internal static CultureInfo Culture=>CultureInfo.GetCultureInfo(English?"en-US":"tr-TR");
-    internal static string AlreadyOpen=>English?"HoverPrice is already running. Open it from the taskbar.":"HoverPrice zaten açık. Görev çubuğundan ulaşabilirsin.";
+    internal static string AlreadyOpen=>English?"KİŞİLER is already running. Open it from the taskbar.":"KİŞİLER zaten açık. Görev çubuğundan ulaşabilirsin.";
     internal static string Auto=>English?"Auto":"Otomatik";
     internal static string UnitName=>English?"Price currency, ":"Fiyat birimi, ";
     internal static string LeagueName=>English?"Market league, ":"Fiyat ligi, ";
     internal static string Reload=>English?"Refresh prices":"Fiyatları yenile";
-    internal static string Import=>English?"Test a screenshot":"Görüntüyle dene";
+    internal static string Screenshot=>English?"Take screenshot":"Ekran görüntüsü al";
+    internal static string ScreenshotHelp=>English?"Bring PoE 2 to the front and preview one frame.":"PoE 2’yi öne getirip tek kareyi önizle.";
     internal static string Play=>English?"Minimize and play":"Küçült ve oyna";
     internal static string SearchHint=>English?"Search by English item name":"İngilizce eşya adıyla fiyat ara";
     internal static string SearchName=>English?"Search prices":"Fiyat ara";
@@ -41,8 +43,6 @@ internal static class Ui
     internal static string Hotkeys=>Shortcuts.Expand(English?"{scan} to scan. {clear} to clear.":"{scan} ile tara. {clear} ile temizle.");
     internal static string Cached=>English?"Offline. Showing the last saved prices.":"Bağlanılamadı. Son kayıt gösteriliyor.";
     internal static string Retry=>English?"No prices available. Try again in 5 minutes.":"Fiyat alınamadı. 5 dk sonra tekrar dene.";
-    internal static string ScreenFilter=>English?"Screenshot":"Ekran görüntüsü";
-    internal static string ScreenTitle=>English?"Select a full-screen PoE 2 screenshot":"PoE 2 tam ekran görüntüsü seç";
     internal static string PreviewTitle=>English?"Local preview":"Yerel önizleme";
     internal static string PreviewName=>English?"Item preview":"Eşya önizlemesi";
     internal static string PreviewGuide=>English?"Browse prices with the arrow keys. Press Escape to go back.":"Ok tuşlarıyla fiyatlara geç. Escape ile geri dön.";
@@ -79,5 +79,8 @@ internal static class Ui
     internal static readonly MessageText Reading=new("Görüntü yerel olarak okunuyor…","Reading screenshot locally…");
     internal static readonly MessageText EmptyImage=new("Bu görüntüde eşleşme bulunamadı.","No matches in this screenshot.");
     internal static readonly MessageText Preview=new("Önizleme   ·   {0}","Preview   ·   {0}");
-    internal static readonly MessageText FileError=new("Görüntü okunamadı. Tam ekran PNG seç.","Cannot read image. Try a full-screen PNG.");
+    internal static readonly MessageText NoGame=new("PoE 2’yi açıp tekrar dene.","Open PoE 2 and try again.");
+    internal static readonly MessageText WaitGame=new("PoE 2’ye geçiliyor…  Esc ile iptal et.","Switching to PoE 2…  Esc to cancel.");
+    internal static readonly MessageText Cancelled=new("Ekran görüntüsü iptal edildi.","Screenshot cancelled.");
+    internal static readonly MessageText FocusFailed=new("PoE 2’yi öne getirip tekrar dene.","Bring PoE 2 to the front and try again.");
 }

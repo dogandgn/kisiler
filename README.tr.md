@@ -1,10 +1,10 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# HoverPrice 1.5 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
-1. ZIP dosyasını bir klasöre çıkar. Önceki sürüm açıksa kapat. HoverPrice.exe’yi aç.
+1. ZIP dosyasını bir klasöre çıkar. Önceki sürüm açıksa kapat. KİŞİLER.exe’yi aç.
    Windows 10 (2004 ve sonrası) veya Windows 11 x64 için hazırlandı.
    .NET pakete dahildir. Yönetici izni, hesap girişi ve oyun klasörüne kurulum gerekmez.
    EXE dosyasının Authenticode imzası yoktur. Dosyayı yalnızca güvendiğin kişiden al.
@@ -18,13 +18,13 @@
 
 ## Ayarlar, kısayollar ve güncellemeler
 
-1.4 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Yazılar üst üste biniyorsa veya 1.3 kullanıyorsan eski uygulamayı kapatıp 1.5 ZIP dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. HoverPrice.exe adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+1.4 veya 1.5 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
 
-- Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları HoverPrice kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
-- Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar HoverPrice’ı ön planda tut. Oyun öne geçerse kurulum başlamaz.
+- Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları KİŞİLER kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
+- Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar KİŞİLER’i ön planda tut. Oyun öne geçerse kurulum başlamaz.
 - Otomatik güncelle seçeneği tek seferlik kurulum yapar. Manuel indir, GitHub sürüm sayfasını açar. Daha sonra, bir sonraki açılışa erteler. Bu sürümü atla yalnızca o sürümün bildirimini kapatır. Şimdi kontrol et düğmesi atlanan sürümleri de gösterir.
-- Uygulama imzalı sürüm bilgisini ve ZIP ile EXE dosyalarının SHA-256 özetlerini kontrol eder. Yeni sürüm açılamazsa önceki uygulamayı geri yüklemeyi dener. Tercihlerin Windows profilinde korunur. Yalnızca HoverPrice.exe otomatik yenilenir. En güncel kılavuzlar için tam ZIP’i indir.
-- EXE dosyasının Windows Authenticode sertifikası yoktur. Elle indirirken ZIP’in özetini sürüm notlarıyla karşılaştır. Resmî proje sayfası https://github.com/dogandgn/poe2-hoverprice/releases.
+- Uygulama imzalı sürüm bilgisini ve ZIP ile EXE dosyalarının SHA-256 özetlerini kontrol eder. Yeni sürüm açılamazsa önceki uygulamayı geri yüklemeyi dener. Tercihlerin Windows profilinde korunur. Yalnızca uygulamanın EXE dosyası otomatik yenilenir. En güncel kılavuzlar için tam ZIP’i indir.
+- EXE dosyasının Windows Authenticode sertifikası yoktur. Elle indirirken ZIP’in özetini sürüm notlarıyla karşılaştır. Resmî proje sayfası https://github.com/dogandgn/kisiler/releases.
 
 ## STASH VE INVENTORY
 
@@ -33,6 +33,12 @@ Tanınan eşyanın üzerine gel. Kartta birim fiyatı ve diğer iki kurdaki kar�
 Adet birden fazlaysa ve okunabiliyorsa toplam gösterilir. Adet belirsizse birim fiyatı kullan.
 Sekme veya içerik değiştiğinde F7 ile tekrar tara. F8 kartları ve etiketleri kaldırır.
 Pencere değiştirince sonuçlar temizlenir.
+
+## EXPEDITION · RUNESHAPE COMBINATIONS
+
+Listeyi açıp F7’ye bas veya Ekran görüntüsü al düğmesini kullan. Uygulama satırdaki ödül adını ve varsa adedi Windows’un metin tanıma özelliğiyle okur. Fiyat sağda görünür. Ayrıntılar için satırın üzerine gel. Adet okunamazsa birim fiyat gösterilir. Liste değiştiğinde tekrar tara.
+
+Eşleştirme, başlangıç kataloğundaki ve seçilen ligin fiyat verisindeki adları kullanır. İngilizce oyun arayüzü ve Windows’ta İngilizce metin tanıma önerilir. Belirsiz satırlar atlanabilir. Fiyatı olmayan eşyalarda çizgi görünür.
 
 ## ANGE  /  CURRENCY EXCHANGE
 
@@ -66,8 +72,9 @@ son kaydı kullanılır. Fiyat yoksa farklı ligden veri getirilmez.
 ## EŞYA TANINMAZSA
 
 - Ana pencerede Ctrl+F ile eşyanın İngilizce adını ara ve önerilerden seç. Esc aramayı siler.
-- Görüntüyle dene düğmesi yerel bir ekran görüntüsünü açar. Mouse veya yön tuşlarıyla
-  incele, Esc ile dön. İngilizce metin tanıma kullanılamıyorsa simgelerle eşleştirme denenir.
+- PoE 2’de Stash, Inventory veya Ange’yi aç. KİŞİLER’de Ekran görüntüsü al düğmesine bas.
+  Oyun öne geldiğinde kısa süre pencere değiştirme veya pencereyi taşıma. Oyun alanından tek kare alınır.
+  Önizlemede fare veya yön tuşlarıyla fiyatları incele, Esc ile dön. Dosya seçimi kaldırıldı. İngilizce metin tanıma kullanılamıyorsa simgelerle eşleştirme denenir.
 - Stash aramasını ve açıklama kutularını kapat. Quad hücreleri, benzer simgeler, renk
   filtreleri ve farklı ölçekler hatalara yol açabilir. En çok 1920 × 1080 düzeni denendi.
 - Currency, Essences, Breach, Abyss, Ritual, Delirium, Expedition, Fragments, Soul Cores,
@@ -84,7 +91,7 @@ olarak denetlenir. Oyuna girdi gönderilmez. Oyun belleği, dosyaları veya pano
 Ekran görüntüsü diske kaydedilmez ve internete gönderilmez. Fiyatlar poe.ninja’dan alınır. Sürüm kontrolü ve paket indirme için GitHub’a bağlanılır. Dil, lig, birim ve önbellek her kullanıcının kendi
 %LOCALAPPDATA%\HoverPrice klasöründe saklanır. Otomatik başlatma veya servis kurulmaz.
 
-HoverPrice bağımsız bir araçtır. Grinding Gear Games tarafından onaylanmamıştır.
+KİŞİLER bağımsız bir araçtır. Grinding Gear Games tarafından onaylanmamıştır.
 Kurallara uygunluk veya yaptırım riski konusunda garanti verilemez.
 GGG politikası    https://www.pathofexile.com/developer/docs
 Piyasa kaynağı   https://poe.ninja/docs/api

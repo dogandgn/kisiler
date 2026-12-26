@@ -2,7 +2,7 @@ using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
-namespace HoverPrice;
+namespace Kisiler;
 
 sealed partial class Vision
 {
@@ -67,20 +67,25 @@ sealed partial class Vision
         return row[b.Length];
     }
     readonly (string Key,string Text)[] names=Book.Seed.Items.Select(q=>(q.Key,Canon(q.Value.Name))).ToArray();
-    string? Lookup(string label)
+    string? Lookup(string label,bool recipe=false)
     {
         var s=Canon(label);if(s.Length<3 || s.Length>70)return null;
+        // Levels are trailing numbers. OCR can also turn a possessive apostrophe
+        // inside an item name into a digit. Treat that as a spelling error.
+        var level=recipe?s.Reverse().TakeWhile(char.IsDigit).ToArray():null;
         int best=100,second=100;string? key=null;
         foreach(var item in names)
         {
             if(Math.Abs(item.Text.Length-s.Length)>s.Length*.33)continue;
+            if(level!=null&&!level.SequenceEqual(item.Text.Reverse().TakeWhile(char.IsDigit)))continue;
             var score=Distance(s,item.Text);
             if(score<best){second=best;best=score;key=item.Key;}
             else if(score<second)second=score;
         }
+        if(recipe)return second>best&&(best==0||best<=Math.Min(4,s.Length*.2)&&second-best>=2)?key:null;
         return best==0||best<=s.Length*.24 && second>best?key:null;
     }
-    string[] Labels(List<Rectangle> boxes)
+    string[] Labels(List<Rectangle> boxes,bool parchment=false)
     {
         string[] ret=new string[boxes.Count];Array.Fill(ret,"");
         if(boxes.Count==0)return ret;
@@ -89,7 +94,8 @@ sealed partial class Vision
             var ocr=OcrEngine.TryCreateFromLanguage(new Language("en-US"))??OcrEngine.TryCreateFromUserProfileLanguages()
                 ??OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault();
             if(ocr==null)return ret;
-            const int width=420,line=110;
+            int width=parchment?880:420;
+            const int line=110;
             for(int offset=0;offset<boxes.Count;offset+=24)
             {
                 int n=Math.Min(boxes.Count-offset,24);
@@ -98,14 +104,17 @@ sealed partial class Vision
                 for(int r=0;r<n;r++)
                 {
                     var b=boxes[r+offset];
-                    double f=b.Height/86d;
-                    for(int y=0;y<85;y++)
-                    for(int x=0;x<378;x++)
+                    int target=parchment&&b.Height<=23?72:86;
+                    double f=b.Height/(double)target;
+                    for(int y=0;y<target-1;y++)
+                    for(int x=0;x<width-42;x++)
                     {
-                        int u=b.Left+b.Height+(int)(x*f);
+                        int u=b.Left+(parchment?0:b.Height)+(int)(x*f);
                         if(u>=b.Right-1)break;
                         var p=rgb[(b.Top+(int)(y*f))*W+u];
-                        if(b.Height<37)
+                        if(parchment)
+                            buffer[(line*r+12+y)*width+x+17]=(byte)Math.Clamp((G(p)-35)*2.4,0,255);
+                        else if(b.Height<37)
                         {
                             int c=G(p);
                             if(c>78&&c-(p&255)>16&&((p>>16)&255)>c+2)

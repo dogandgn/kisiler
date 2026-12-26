@@ -1,4 +1,4 @@
-namespace HoverPrice;
+namespace Kisiler;
 
 // All owner-drawn panels and their children use the same logical coordinate system.
 // Rebuild from logical bounds instead of repeatedly rounding the previous layout.

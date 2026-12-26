@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Globalization;
 
-namespace HoverPrice;
+namespace Kisiler;
 record Quote(string Name, double Value, string? Market=null);
 enum UnitMode { Auto, Chaos, Exalted, Divine }
 record Book(string League, DateTimeOffset AsOf, double Ex, double Chaos, Dictionary<string,Quote> Items)
@@ -107,7 +107,7 @@ sealed class Prices
             string url="https://poe.ninja/poe2/api/economy/exchange/current/overview?league="+Uri.EscapeDataString(league)+"&type="+group;
             string path=Path.Combine(root,"http",Array.IndexOf(Leagues,league)+"-"+group);
             using var req=new HttpRequestMessage(HttpMethod.Get,url);
-            req.Headers.UserAgent.ParseAdd("HoverPrice/"+Updates.Current[1..]+" (personal Windows client; PoE2 economy)");
+            req.Headers.UserAgent.ParseAdd("Kisiler/"+Updates.Current[1..]+" (personal Windows client; PoE2 economy)");
             if(File.Exists(path+".etag")&&File.Exists(path+".data")&&EntityTagHeaderValue.TryParse(await File.ReadAllTextAsync(path+".etag",token),out var tag))req.Headers.IfNoneMatch.Add(tag);
             using var response=await http.SendAsync(req,token);
             byte[] bytes;

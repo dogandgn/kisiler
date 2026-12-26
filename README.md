@@ -1,44 +1,48 @@
-# HoverPrice · Path of Exile 2 price checker
+# KİŞİLER · Path of Exile 2 price checker
 
-**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/poe2-hoverprice/releases/download/v1.5/HoverPrice-1.5-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases)
+**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/kisiler/releases/download/v1.6/KISILER-1.6-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/kisiler/releases)
 
-HoverPrice is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inventory or Ange Currency Exchange list once, then hover over items to see estimated prices from [poe.ninja](https://poe.ninja/docs/api). Compare Chaos, Exalted and Divine Orb values without switching windows.
+KİŞİLER is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inventory, Expedition Runeshape Combinations or Ange Currency Exchange list once, then hover over items to see estimated prices from [poe.ninja](https://poe.ninja/docs/api). Compare Chaos, Exalted and Divine Orb values without switching windows.
 
-**HoverPrice**, Path of Exile 2 için Türkçe ve İngilizce bir fiyat kontrol aracıdır. Stash, Inventory veya Ange listesini bir kez tara. Eşyaların üzerine geldiğinde yaklaşık birim fiyatını, okunabilen yığınların toplamını ve diğer para birimlerindeki karşılığını gör.
+**KİŞİLER**, Path of Exile 2 için Türkçe ve İngilizce bir fiyat kontrol aracıdır. Stash, Inventory, Expedition’daki Runeshape Combinations veya Ange listesini bir kez tara. Eşyaların üzerine geldiğinde yaklaşık birim fiyatını, okunabilen yığınların toplamını ve diğer para birimlerindeki karşılığını gör.
 
 | English | Türkçe |
 |:---:|:---:|
-| ![HoverPrice in English with automatic price currency](docs/hoverprice-en.png) | ![HoverPrice Türkçe fiyat ve lig seçimi](docs/hoverprice-tr.png) |
+| ![KİŞİLER in English with automatic price currency](docs/kisiler-en.png) | ![KİŞİLER Türkçe fiyat ve lig seçimi](docs/kisiler-tr.png) |
 
 ## English
 
-1. Download **HoverPrice-1.5-win-x64.zip** from [Releases](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.5), extract it and open `HoverPrice.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
+1. Download **KISILER-1.6-win-x64.zip** from [Releases](https://github.com/dogandgn/kisiler/releases/tag/v1.6), extract it and open `KİŞİLER.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
 2. Select **EN** at the top right. The first launch defaults to Turkish. Choose your league, then click **Minimize and play**.
 3. In PoE 2, use **Windowed Fullscreen** and English item names. Open your Stash, Inventory or Ange’s **I Have / I Want** list. Move the pointer off any tooltip and press **F7**.
 4. Hover over an item to see its price. Scan again after changing tabs, moving items or changing the search filter. Press **F8** to clear the overlay.
 
-**Auto** picks the currency with the highest observed trade volume per item. Choose Chaos, Exalted or Divine to fix the display currency. Prices refresh about hourly. Check expensive trades in Currency Exchange. These estimates cover exchange items such as currency, essences, Breach Splinters and Abyssal Bones. HoverPrice does not value equipment modifiers.
+For a still preview, open the game panel first and click **Take screenshot** in KİŞİLER. Keep PoE 2 in front while one frame is captured. Use arrow keys to inspect items and Esc to return.
+
+**Auto** picks the currency with the highest observed trade volume per item. Choose Chaos, Exalted or Divine to fix the display currency. Prices refresh about hourly. Check expensive trades in Currency Exchange. These estimates cover exchange items such as currency, essences, Breach Splinters and Abyssal Bones. KİŞİLER does not value equipment modifiers.
 
 ## Türkçe
 
-1. [Sürümler](https://github.com/dogandgn/poe2-hoverprice/releases/tag/v1.5) bölümünden **HoverPrice-1.5-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `HoverPrice.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
+1. [Sürümler](https://github.com/dogandgn/kisiler/releases/tag/v1.6) bölümünden **KISILER-1.6-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `KİŞİLER.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
 2. Sağ üstten **TR** veya **EN** seç. Dil tercihin kaydedilir. Karakterinin ligini seçip **Küçült ve oyna** düğmesine bas.
 3. PoE 2’de **Windowed Fullscreen** ve İngilizce eşya adlarını kullan. Stash, Inventory veya Ange’de **I Have / I Want** listesini aç. Eşya açıklaması kapanınca **F7**’ye bas.
 4. Fiyatı görmek için eşyanın üzerine gel. Sekmeyi, eşyaları veya arama filtresini değiştirdiğinde yeniden tara. Etiketleri **F8** ile temizle.
+
+Sabit önizleme için oyun panelini aç ve KİŞİLER’de **Ekran görüntüsü al** düğmesine bas. Tek kare alınırken PoE 2’yi ön planda tut. Yön tuşlarıyla eşyaları incele, Esc ile dön.
 
 **Otomatik** mod her eşya için en yüksek işlem hacmine sahip para birimini seçer. Chaos, Exalted veya Divine seçerek birimi sabitleyebilirsin. Fiyatlar yaklaşık saatte bir yenilenir. Pahalı satışları Currency Exchange üzerinden kontrol et. Araç Currency, Essence, Breach Splinter ve Abyssal Bones gibi takas eşyalarını kapsar. Ekipman özelliklerine göre fiyat biçmez.
 
 ## Updates and shortcuts · Güncelleme ve kısayollar
 
-**1.4 → 1.5** · Open **Settings → Check for updates** or download the ZIP. If you use 1.3, download the ZIP manually. Version 1.5 fixes overlapping text in Settings and fits windows to the available screen space. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
+**1.4 / 1.5 → 1.6** · Open **Settings → Check for updates** or download the ZIP. If you use 1.3, download the ZIP manually. An in-place update preserves your existing executable name, shortcuts and preferences. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
 
-**1.4 → 1.5** · **Ayarlar → Şimdi kontrol et** seçeneğini kullan veya ZIP’i indir. 1.3 kullanıyorsan ZIP’i elle indir. 1.5’te Ayarlar bölümünde yazıların üst üste binmesi düzeltildi. Pencereler artık ekrandaki boş alana göre boyutlanıyor. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
+**1.4 / 1.5 → 1.6** · **Ayarlar → Şimdi kontrol et** seçeneğini kullan veya ZIP’i indir. 1.3 kullanıyorsan ZIP’i elle indir. Otomatik güncelleme mevcut EXE adını, kısayollarını ve tercihlerini korur. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
 
 | English | Türkçe |
 |:---:|:---:|
 | ![Settings and custom shortcuts](docs/settings-en.png) | ![Güncelleme ayarları ve kısayollar](docs/settings-tr.png) |
 
-The updater checks this repository’s GitHub Releases and verifies a signed manifest and SHA-256 hashes before replacing HoverPrice.exe. / Uygulama, GitHub Releases üzerinden gelen sürüm bilgisinin imzasını ve paket özetlerini kontrol ederek HoverPrice.exe dosyasını günceller.
+The updater checks this repository’s GitHub Releases and verifies a signed manifest and SHA-256 hashes before replacing KİŞİLER.exe. / Uygulama, GitHub Releases üzerinden gelen sürüm bilgisinin imzasını ve paket özetlerini kontrol ederek KİŞİLER.exe dosyasını günceller.
 
 ## Default controls · Varsayılan kısayollar
 
@@ -48,11 +52,11 @@ The updater checks this repository’s GitHub Releases and verifies a signed man
 | **F8** | Clear prices | Fiyatları ekrandan kaldır |
 | **Shift + scroll** | In Ange, release Shift to refresh once | Ange’de kaydırdıktan sonra Shift’i bırakıp yenile |
 | **Middle click** | Refresh Ange after ordinary scrolling | Normal kaydırma sonrası Ange’yi orta tıkla yenile |
-| **Ctrl + F** | Search by English item name in HoverPrice | HoverPrice içinde İngilizce eşya adıyla ara |
+| **Ctrl + F** | Search by English item name in KİŞİLER | KİŞİLER içinde İngilizce eşya adıyla ara |
 
 ## Privacy and limits · Gizlilik ve sınırlar
 
-HoverPrice processes screenshots locally. It does not upload screenshots, send game inputs or read the clipboard, game memory or game files. Ange uses manual actions to update the visible rows. Small cells, overlapping tooltips and similar icons can lead to missed or incorrect matches. See the [English guide](README.en.md) for details.
+KİŞİLER processes screenshots locally. It does not upload screenshots, send game inputs or read the clipboard, game memory or game files. Ange uses manual actions to update the visible rows. Small cells, overlapping tooltips and similar icons can lead to missed or incorrect matches. See the [English guide](README.en.md) for details.
 
 Ekran görüntüleri bilgisayarında işlenir ve internete gönderilmez. Uygulama oyuna tuş göndermez, panoyu, oyun belleğini veya dosyalarını okumaz. Ange listesi kullanıcı hareketleriyle yenilenir. Küçük hücreler, açık eşya açıklamaları ve benzer simgeler tanıma hatalarına yol açabilir. Ayrıntılar [Türkçe kılavuzda](README.tr.md).
 
@@ -63,7 +67,7 @@ Independent project, not affiliated with or endorsed by Grinding Gear Games. / B
 Windows x64 · .NET 10 SDK · C# / WinForms
 
 ```powershell
-dotnet publish HoverPrice.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o dist
+dotnet publish Kisiler.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o dist
 ```
 
 The build embeds the starting market snapshot (`seed.json`) and item recognition data (`features.bin`). / Başlangıç fiyatları ve eşya tanıma verileri derleme sırasında uygulamaya eklenir.
@@ -76,4 +80,4 @@ Run in an interactive Windows desktop session. The test opens temporary windows,
 dotnet run --project tests/RepaintChecks.csproj -c Release
 ```
 
-[Report a problem · Sorun bildir](https://github.com/dogandgn/poe2-hoverprice/issues) — Include your app version and display resolution. Remove personal details before sharing screenshots. / Sürümü ve ekran çözünürlüğünü belirt. Görüntü paylaşmadan önce kişisel bilgileri gizle.
+[Report a problem · Sorun bildir](https://github.com/dogandgn/kisiler/issues) — Include your app version and display resolution. Remove personal details before sharing screenshots. / Sürümü ve ekran çözünürlüğünü belirt. Görüntü paylaşmadan önce kişisel bilgileri gizle.

@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace HoverPrice;
+namespace Kisiler;
 
 sealed record UpdatePrefs(bool Startup=true,bool Notify=true,bool Auto=false,bool Beta=false,string Skip="")
 {
@@ -26,16 +26,16 @@ sealed record UpdatePrefs(bool Startup=true,bool Notify=true,bool Auto=false,boo
 
 sealed record Package(string Tag,long Size,string ZipHash,string ExeHash,string English,string Turkish)
 {
-    public string Name=>"HoverPrice-"+Tag[1..]+"-win-x64.zip";
+    public string Name=>"KISILER-"+Tag[1..]+"-win-x64.zip";
     public string Page=>Updates.Site+"/releases/tag/"+Tag;
     public string Notes=>Ui.English?English:Turkish;
 }
 sealed record Offer(Package Package,byte[] Manifest);
 static class Updates
 {
-    internal const string Site="https://github.com/dogandgn/poe2-hoverprice";
-    internal const string Current="v1.5";
-    const string Api="https://api.github.com/repos/dogandgn/poe2-hoverprice/releases?per_page=30";
+    internal const string Site="https://github.com/dogandgn/kisiler";
+    internal const string Current="v1.6";
+    const string Api="https://api.github.com/repos/dogandgn/kisiler/releases?per_page=30";
     const string Key="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEe1b2O1k+AX+3EUueidCVF6cYgaMxyn1jzoY0qRDeRmcWO93I0AGZpomruP01rUcQpkA1aZImMjNb9NqoTd2NCg==";
     internal const long Limit=192*1024*1024;
     static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false,AutomaticDecompression=DecompressionMethods.All})
@@ -82,7 +82,7 @@ static class Updates
                uri.Host is not ("github.com" or "api.github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
                 throw new InvalidDataException();
             using var req=new HttpRequestMessage(HttpMethod.Get,uri);
-            req.Headers.UserAgent.ParseAdd("HoverPrice/"+Current[1..]);
+            req.Headers.UserAgent.ParseAdd("Kisiler/"+Current[1..]);
             using var res=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,ct).ConfigureAwait(false);
             if((int)res.StatusCode is >=300 and <400&&res.Headers.Location is {} next){uri=new(uri,next);continue;}
             res.EnsureSuccessStatusCode();
@@ -109,7 +109,7 @@ static class Updates
         var tag=Select(doc.RootElement,beta,current);
         if(tag==null)return null;
         using var data=new MemoryStream();
-        await Fetch($"{Site}/releases/download/{tag}/HoverPrice-update.json",data,24000,timeout.Token);
+        await Fetch($"{Site}/releases/download/{tag}/KISILER-update.json",data,24000,timeout.Token);
         byte[] raw=data.ToArray();
         return new(Verify(raw,tag),raw);
     }

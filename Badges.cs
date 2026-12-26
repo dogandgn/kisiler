@@ -1,4 +1,4 @@
-namespace HoverPrice;
+namespace Kisiler;
 
 // A transparent, nonactivating layer for the most recent manually captured list.
 sealed class Badges:Tip
@@ -6,8 +6,25 @@ sealed class Badges:Tip
     Hit[] entries=[];
     Book? prices;
     Point origin;
+    internal static Rectangle PriceBox(Rectangle row)
+    {
+        int w=Math.Max(72,row.Height*5/2),h=Math.Max(17,row.Height*3/4);
+        return new(row.Right+Math.Max(3,row.Height/8),row.Top+(row.Height-h)/2,w,h);
+    }
     internal static void Draw(Graphics g,Rectangle rect,Hit h,Book data)
     {
+        if(h.Recipe){
+            var box=PriceBox(rect);
+            bool known=data.Items.TryGetValue(h.Key,out var q)&&q.Value>0;
+            var price=known?data.Price(q!,h.Quantity??1):"—";
+            var color=known?Style.Currency(data.Preferred(q!)):Style.Dim;
+            Style.PanelBox(g,box.X,box.Y,box.Width-1,box.Height-1,4,Style.Bg,Style.Border,true);
+            using var f=Style.Font(Math.Min(box.Height*.56f,box.Width/Math.Max(6,price.Length)*1.51f),true);
+            using var brush=new SolidBrush(color);
+            using var format=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center,FormatFlags=StringFormatFlags.NoWrap};
+            g.DrawString(price,f,brush,box,format);
+            return;
+        }
         float side=rect.Height, scale=side/39f;
         if(side<17)return;
         string label="—";
@@ -30,9 +47,9 @@ sealed class Badges:Tip
     }
     public void UpdateRows(Hit[] hits,Rectangle area,Book book)
     {
-        entries=hits.Where(h=>h.Ange).ToArray();
+        entries=hits.Where(h=>h.Ange||h.Recipe).ToArray();
         if(entries.Length==0){Hide();return;}
-        var overlay=entries.Select(h=>h.Box).Aggregate(Rectangle.Union);origin=overlay.Location;overlay.Offset(area.Location);
+        var overlay=entries.Select(h=>h.Recipe?PriceBox(h.Box):h.Box).Aggregate(Rectangle.Union);origin=overlay.Location;overlay.Offset(area.Location);
         Bounds=overlay;prices=book;
         if(!Visible)Show();
         Invalidate();
