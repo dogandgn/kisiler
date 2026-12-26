@@ -1,0 +1,83 @@
+using System.Globalization;
+namespace HoverPrice;
+
+// Resolve saved messages at paint time so existing status and scan counts switch too.
+internal readonly record struct MessageText(string Tr,string En)
+{
+    public string Value=>(Ui.English?En:Tr)??"";
+    public MessageText With(string value)=>new(string.Format(Tr,value),string.Format(En,value));
+}
+
+internal static class Ui
+{
+    internal static bool English { get; set; }
+    internal static CultureInfo Culture=>CultureInfo.GetCultureInfo(English?"en-US":"tr-TR");
+    internal static string AlreadyOpen=>English?"HoverPrice is already running. Open it from the taskbar.":"HoverPrice zaten açık. Görev çubuğundan ulaşabilirsin.";
+    internal static string Auto=>English?"Auto":"Otomatik";
+    internal static string UnitName=>English?"Price currency, ":"Fiyat birimi, ";
+    internal static string LeagueName=>English?"Market league, ":"Fiyat ligi, ";
+    internal static string Reload=>English?"Refresh prices":"Fiyatları yenile";
+    internal static string Import=>English?"Test a screenshot":"Görüntüyle dene";
+    internal static string Play=>English?"Minimize and play":"Küçült ve oyna";
+    internal static string SearchHint=>English?"Search by English item name":"İngilizce eşya adıyla fiyat ara";
+    internal static string SearchName=>English?"Search prices":"Fiyat ara";
+    internal static string NoQuote=>English?"No current price in this league.":"Bu ligde güncel fiyat yok.";
+    internal static string ChooseItem=>English?"Enter the full name or pick a suggestion.":"Tam adı yaz veya listeden seç.";
+    internal static string LeagueHeading=>English?"MARKET LEAGUE":"PİYASA LİGİ";
+    internal static string Updating=>English?"Updating…":"Güncelleniyor…";
+    internal static string Offline=>English?"Offline":"Çevrimdışı";
+    internal static string Stale=>English?"Out of date":"Eski veri";
+    internal static string Ready=>English?"Prices ready":"Fiyatlar hazır";
+    internal static string NoPrices=>English?"No saved prices for this league.":"Bu lig için kayıtlı fiyat yok.";
+    internal static string Hourly=>English?"Hourly prices":"Saatlik fiyatlar";
+    internal static string UnitHeading=>English?"CURRENCY":"FİYAT BİRİMİ";
+    internal static string Highest=>English?"By highest trade volume":"En yüksek işlem hacmine göre";
+    internal static string Fixed=>English?"All items in ":"Tüm eşyalarda ";
+    internal static string Scan=>English?"Scan Ange, Stash and Inventory":"Ange, Stash ve Inventory’yi tara";
+    internal static string Clear=>English?"Clear price overlays":"Fiyatları ekrandan kaldır";
+    internal static string ShiftHint=>English?"In Ange, scroll with Shift. Release to refresh.":"Ange’de Shift ile kaydır, yenilemek için bırak.";
+    internal static string SearchHelp=>English?"Search by name. Middle-click to refresh Ange.":"İngilizce eşya adıyla ara. Ange’de orta tıkla yenile.";
+    internal static string Disclaimer=>English?"Independent tool  ·  Not endorsed by Grinding Gear Games":"Bağımsız araç  ·  Grinding Gear Games onayı yoktur.";
+    internal static string Hotkeys=>English?"F7 to scan. F8 to clear.":"F7 ile tara. F8 ile temizle.";
+    internal static string Cached=>English?"Offline. Showing the last saved prices.":"Bağlanılamadı. Son kayıt gösteriliyor.";
+    internal static string Retry=>English?"No prices available. Try again in 5 minutes.":"Fiyat alınamadı. 5 dk sonra tekrar dene.";
+    internal static string ScreenFilter=>English?"Screenshot":"Ekran görüntüsü";
+    internal static string ScreenTitle=>English?"Select a full-screen PoE 2 screenshot":"PoE 2 tam ekran görüntüsü seç";
+    internal static string PreviewTitle=>English?"Local preview":"Yerel önizleme";
+    internal static string PreviewName=>English?"Item preview":"Eşya önizlemesi";
+    internal static string PreviewGuide=>English?"Browse prices with the arrow keys. Press Escape to go back.":"Ok tuşlarıyla fiyatlara geç. Escape ile geri dön.";
+    internal static string NoPrice=>English?"No price":"Fiyat yok";
+    internal static string NoHits=>English?"No matches found":"Eşleşme bulunamadı";
+    internal static string Browse=>English?"Hover or use arrow keys     ·     Esc to go back":"Mouse veya ok tuşlarıyla incele     ·     Esc ile dön";
+    internal static string Item=>English?"Item":"Eşya";
+    internal static string Variants=>English?"Variants":"Varyantlar";
+    internal static string Unknown=>English?"Qty unknown":"Adet belirsiz";
+    internal static string Similar=>English?"Similar icons":"Benzer simgeler";
+    internal static string NoLeaguePrice=>English?"No price for this league.":"Bu ligde fiyat bulunamadı.";
+    internal static string Range=>English?"Lowest and highest prices":"En düşük ve en yüksek değer";
+    internal static string FixedUnit=>English?"Fixed currency":"Sabit birim";
+    internal static string TopVolume=>English?"Highest trade volume":"En yüksek işlem hacmi";
+    internal static string Estimate=>English?"Estimated value":"Tahmini karşılık";
+    internal static string Single=>English?"Each":"Birim";
+    internal static string Display=>English?"Pricing":"Gösterim";
+    internal static string Total=>English?"Total":"Toplam";
+    internal static string Each=>English?"Unit price":"Birim fiyat";
+    internal static string NotFound=>English?"Price unavailable":"Fiyat bulunamadı";
+    internal static string CheckExchange=>English?"Check the Currency Exchange.":"Currency Exchange üzerinden kontrol et.";
+    internal static string NoData=>English?"No data":"Veri yok";
+    internal static readonly MessageText Switch=new("F7 için oyun penceresine geç","Switch to PoE 2 to use F7");
+    internal static readonly MessageText KeyBusy=new("{0} başka bir uygulamada kullanımda.","{0} is in use by another app.");
+    internal static readonly MessageText ScanReady=new("Hazır · F7 ile tara","Ready · Press F7 to scan");
+    internal static readonly MessageText Cleared=new("Kartlar temizlendi.","Prices cleared.");
+    internal static readonly MessageText Scanning=new("Eşyalar tanınıyor…","Identifying items…");
+    internal static readonly MessageText Miss=new("Eşleşme yok. Paneli açıp yeniden tara.","No matches. Open a panel and scan again.");
+    internal static readonly MessageText LastScan=new("Son tarama   ·   {0}","Last scan   ·   {0}");
+    internal static readonly MessageText MouseError=new("Mouse algılanamadı. F8 ile temizle.","Mouse unavailable. Press F8 to clear.");
+    internal static readonly MessageText CaptureError=new("Görüntü alınamadı. Windowed Fullscreen dene.","Capture failed. Try Windowed Fullscreen.");
+    internal static readonly MessageText RetryScan=new("Eşleşme yok. Paneli açıp tekrar F7’ye bas.","No matches. Open the panel and press F7.");
+    internal static readonly MessageText Summary=new("{0}   ·   F8  Temizle","{0}   ·   F8  Clear");
+    internal static readonly MessageText Reading=new("Görüntü yerel olarak okunuyor…","Reading screenshot locally…");
+    internal static readonly MessageText EmptyImage=new("Bu görüntüde eşleşme bulunamadı.","No matches in this screenshot.");
+    internal static readonly MessageText Preview=new("Önizleme   ·   {0}","Preview   ·   {0}");
+    internal static readonly MessageText FileError=new("Görüntü okunamadı. Tam ekran PNG seç.","Cannot read image. Try a full-screen PNG.");
+}

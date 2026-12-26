@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+.vs/
+.vscode/
+*.user
+*.suo
+*.pdb
+*.exe
+*.zip
+*.log
+.env
+.env.*
+Thumbs.db
+.DS_Store
