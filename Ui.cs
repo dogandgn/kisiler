@@ -13,7 +13,10 @@ internal static class Ui
     internal const string Name="KİŞİLER";
     internal static bool English { get; set; }
     internal static CultureInfo Culture=>CultureInfo.GetCultureInfo(English?"en-US":"tr-TR");
-    internal static string AlreadyOpen=>English?"KİŞİLER is already running. Open it from the taskbar.":"KİŞİLER zaten açık. Görev çubuğundan ulaşabilirsin.";
+    internal static string AlreadyOpen=>English?"KİŞİLER is already running.":"KİŞİLER zaten açık.";
+    internal static string TrayOpen=>English?"Open KİŞİLER":"KİŞİLER’i aç";
+    internal static string TrayExit=>English?"Exit":"Çıkış";
+    internal static string TrayHint=>English?"KİŞİLER · Running in the background":"KİŞİLER · Arka planda çalışıyor";
     internal static string Auto=>English?"Auto":"Otomatik";
     internal static string UnitName=>English?"Price currency, ":"Fiyat birimi, ";
     internal static string LeagueName=>English?"Market league, ":"Fiyat ligi, ";

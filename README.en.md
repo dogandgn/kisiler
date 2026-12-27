@@ -1,6 +1,6 @@
 [Home](README.md) · [Türkçe](README.tr.md)
 
-# KİŞİLER 1.6.4 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.5 | Path of Exile 2 | Windows x64
 
 ## Get started
 
@@ -8,10 +8,15 @@
 2. Select EN in the top right for English or TR for Turkish. The first launch defaults to Turkish. Your choice is saved on this computer and takes effect immediately. The app language controls the interface, prices, dates and notifications. Use English item names for searches and the English game interface for best recognition.
 3. Choose your character’s league. The default is Conquerors of Wraeclast. Keep Auto or choose Chaos, Exalted or Divine for all prices.
 4. Click Minimize and play. Use Windowed Fullscreen in PoE 2.
+   The window hides while shortcuts and price refreshes keep working.
+   The notification icon stays available when you reopen the window. Click the
+   KİŞİLER icon near the clock or open the desktop shortcut again to restore the
+   window. Check the hidden icons menu if needed. Right-click the icon and select
+   Exit to quit.
 
 ## Settings, shortcuts and updates
 
-In versions 1.4 through 1.6.3, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6.4-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
+In versions 1.4 through 1.6.4, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6.5-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
 
 - Open Settings in the upper left. Click Scan or Clear, then press a key or a combination such as Ctrl+F9. Esc cancels. Reset keys restores F7 and F8. These are the defaults used in the examples below. Choose keys that do not conflict with your game controls. While PoE 2 has focus, KİŞİLER reserves those shortcuts. Some keys are reserved by the app or Windows.
 - Startup checks and notifications are on by default. Automatic installation and beta releases are off. Enabling automatic installation allows KİŞİLER to download, replace its executable and restart on startup. Keep the window in focus. Switching to the game before handoff interrupts installation.

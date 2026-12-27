@@ -1,6 +1,6 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# KİŞİLER 1.6.4 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.5 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
@@ -15,10 +15,15 @@
    Fiyat birimini Otomatik bırakabilir veya Chaos, Exalted, Divine seçebilirsin.
 4. “Küçült ve oyna”ya bas. PoE 2’de Windowed Fullscreen kullan.
    Menü ve eşya adları için İngilizce oyun arayüzü önerilir.
+   Pencere gizlenir. Kısayollar ve fiyat yenileme arka planda çalışır.
+   Bildirim simgesi, pencereyi tekrar açtığında da yerinde kalır.
+   Pencereyi açmak için saatin yanındaki KİŞİLER simgesine tıkla veya masaüstü
+   kısayolunu tekrar aç. Simge gizliyse yukarı oka tıkla. Uygulamayı kapatmak için
+   simgeye sağ tıklayıp “Çıkış”ı seç.
 
 ## Ayarlar, kısayollar ve güncellemeler
 
-1.4 ile 1.6.3 arasındaki sürümlerde Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6.4-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+1.4 ile 1.6.4 arasındaki sürümlerde Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6.5-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
 
 - Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları KİŞİLER kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
 - Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar KİŞİLER’i ön planda tut. Oyun öne geçerse kurulum başlamaz.

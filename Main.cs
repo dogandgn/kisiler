@@ -13,8 +13,16 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Ui.English=new Prices().LoadEnglish();
         using var singleton=new Mutex(true,"Local\\HoverPrice.PoE2.v1",out bool fresh);
-        if(!fresh){MessageBox.Show(Ui.AlreadyOpen,Ui.Name);return 1;}
-        var window=new Dashboard();
+        const string signal=@"Local\HoverPrice.PoE2.Show";
+        if(!fresh){
+            if(EventWaitHandle.TryOpenExisting(signal,out var running)){
+                using(running)running.Set();
+                return 0;
+            }
+            MessageBox.Show(Ui.AlreadyOpen,Ui.Name);return 1;
+        }
+        using var restore=new EventWaitHandle(false,EventResetMode.AutoReset,signal);
+        using var window=new Dashboard(restore:restore);
         window.Shown+=(_,_)=>UpdateInstall.Ready(args);
         Application.Run(window);
         return 0;
@@ -112,7 +120,7 @@ sealed partial class Dashboard:PanelWindow
     readonly Dictionary<string,long> attempts=[];
     CancellationTokenSource? request;
     readonly bool test;
-    public Dashboard(bool testMode=false,Prices? storage=null)
+    public Dashboard(bool testMode=false,Prices? storage=null,EventWaitHandle? restore=null)
     {
         test=testMode;prices=storage??new();
         Ui.English=prices.LoadEnglish();
@@ -139,6 +147,7 @@ sealed partial class Dashboard:PanelWindow
         Search.TextChanged+=(_,_)=>UpdateSearch();
         Search.GotFocus+=(_,_)=>Invalidate();
         Search.LostFocus+=(_,_)=>Invalidate();
+        SetupTray(restore);
         SetLanguage(Ui.English,false);
         UpdateSearch(true);
         League.SelectedIndexChanged+=(_,_)=>{
@@ -149,7 +158,6 @@ sealed partial class Dashboard:PanelWindow
         };
         Reload.Click+=(_,_)=>StartRefresh(true);
         Screenshot.Click+=async (_,_)=>await TakeScreenshot();
-        PlayButton.Click+=(_,_)=>WindowState=FormWindowState.Minimized;
         KeyDown+=(_,e)=>{
             if(e.Control&&e.KeyCode==Keys.F){Search.Focus();Search.SelectAll();e.SuppressKeyPress=true;}
             if(e.KeyCode==Keys.Escape && !League.DroppedDown){if(Search.Focused)Search.Clear();else Clear();e.Handled=true;}
@@ -162,6 +170,7 @@ sealed partial class Dashboard:PanelWindow
     {
         Ui.English=english;
         LocalizeSettings();
+        LocalizeTray();
         if(save)prices.SaveEnglish(english);
         Turkish.Primary=!english;English.Primary=english;
         Turkish.AccessibleDescription=English.AccessibleDescription=english?"Current language, English":"Seçili dil, Türkçe";
