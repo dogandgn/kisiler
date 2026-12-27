@@ -5,8 +5,11 @@ using System.Text;
 
 namespace Kisiler;
 
-record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null,bool Recipe=false,RewardLabel? Reward=null)
+record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Score,bool Ange=false,string[]? Variants=null,bool Recipe=false,RewardLabel? Reward=null,int TrialColumn=-1)
 {
+    public bool Trial=>TrialColumn>=0;
+    public bool HasBadge=>Ange||Recipe||Trial;
+    public string Source=>Trial?"Trial of Chaos":Recipe?"Expedition":Ange?"Ange":Inventory?"Inventory":"Stash";
     public string MissingPrice=>Reward is {Name.Length:0}?Ui.Unreadable:Ui.UnknownPrice;
 }
 record Shape(string[] Keys, float[] Hue,float[] Contrast);
@@ -14,9 +17,10 @@ sealed partial class Vision
 {
     internal static Stream Resource(string name) => typeof(Vision).Assembly.GetManifestResourceStream("Kisiler."+name)!;
     static readonly Shape[] library=Load();
+    static readonly Lazy<Shape[]> trialLibrary=new(()=>Load(true));
     static readonly int[] pixels=(from y in Enumerable.Range(0,16) from x in Enumerable.Range(0,16)
         where !(y<=5 && x<10) && !(y>=10 && x>=10) select y*16+x).ToArray();
-    static Shape[] Load()
+    static Shape[] Load(bool trial=false)
     {
         using var s=Resource("features.bin");
         List<Shape> result=[];
@@ -25,16 +29,24 @@ sealed partial class Vision
             List<byte> sb=[]; int b;
             while((b=s.ReadByte())!=10 && b>=0) sb.Add((byte)b);
             byte[] image=new byte[768]; s.ReadExactly(image);
+            var keys=Encoding.UTF8.GetString(sb.ToArray()).Split('|');
+            if(trial&&!keys.Any(k=>k.StartsWith("Currency/")||k.StartsWith("SoulCores/")))continue;
             List<float> v=[];
             for(int i=0;i<256;i++)
             {
                 int y=i/16,x=i%16;
                 if((y<=5 && x<10)||(y>=10 && x>=10)) continue;
-                for(int j=0;j<3;j++)v.Add(image[i*3+j]);
+                // The stored icons use a blue stash background. Neutralise that
+                // tint in dark areas when matching the black Trial slots.
+                for(int j=0;j<3;j++){
+                    float value=image[i*3+j];
+                    if(trial&&j==2)value=Math.Max(0,value-Math.Clamp(30-image[i*3]*.8f,0,28));
+                    v.Add(value);
+                }
             }
             float norm=MathF.Sqrt(v.Sum(z=>z*z));
             var hue=v.Select(z=>z/norm).ToArray();
-            result.Add(new(Encoding.UTF8.GetString(sb.ToArray()).Split('|'),hue,Contrast(hue)));
+            result.Add(new(keys,hue,Contrast(hue)));
         }
         return result.ToArray();
     }
@@ -132,7 +144,7 @@ sealed partial class Vision
         return f;
     }
     internal static bool Trace { get; set; }
-    Hit? Read(Rectangle r,bool exchange=false,bool grid=false)
+    Hit? Read(Rectangle r,bool exchange=false,bool grid=false,bool trial=false)
     {
         int x=r.X,y=r.Y,k=r.Width;
         if(k<18 || r.Bottom+S(6)>=H || r.Right+S(6)>=W || x<S(5)||y<S(5))return null;
@@ -143,7 +155,7 @@ sealed partial class Vision
         }
         if(!exchange && bright<k*k*.003)return null;
         var a=Sample(x,y,k);
-        var top=library.Select(m=>(m,v:Dot(m.Hue,a))).OrderByDescending(q=>q.v).Take(7).ToArray();
+        var top=(trial?trialLibrary.Value:library).Select(m=>(m,v:Dot(m.Hue,a))).OrderByDescending(q=>q.v).Take(7).ToArray();
         if(top[0].v<(grid?.79:.70))return null;
         // Slight differences in border thickness, DPI and artwork alignment.
         int step=Math.Max(1,(int)Math.Round(k/52d));
@@ -158,14 +170,14 @@ sealed partial class Vision
         {
             var colors=opts.Select(Contrast).ToArray();
             var ranked=ranking.Where(q=>best.v-q.v<.035).Select(q=>(q.m,q.v,combined:q.v*.50f+.50f*colors.Max(c=>Dot(c,q.m.Contrast)))).OrderByDescending(q=>q.combined).ToArray();
-            if(ranked[0].combined>.95)
+            if(ranked[0].combined>.95 || trial&&ranked[0].combined>.92)
             {
                 best=(ranked[0].m,ranked[0].v);
                 gap=(ranked[0].combined-ranked[1].combined)*1.7f;
             }
         }
         Rectangle textBox=r;
-        if(k>=S(47) && k<=S(54))
+        if(trial || k>=S(47) && k<=S(54))
         {
             int n=S(52);
             textBox=new Rectangle(x+(k-n)/2,y+(k-n)/2,n,n);
@@ -176,7 +188,7 @@ sealed partial class Vision
         int? count=label.Count();
         if(count==null && k!=textBox.Width)count=new Label(rgb,W,r).Count();
         if(Trace)Console.WriteLine($"{x,4} {y,4} {k,2} {best.m.Keys[0],-36} {best.v:F3} +{gap:F3} tier={tier} x{count} {ranking[1].m.Keys[0]}");
-        if(best.v<(exchange?.86:grid?.955:.92))return null;
+        if(best.v<(exchange?.86:trial?.935:grid?.955:.92))return null;
         if(gap<(best.v>.978?.004:.009))
         {
             if(best.v<.965 || exchange)return null;
@@ -191,6 +203,8 @@ sealed partial class Vision
     public Hit[] Scan(bool angeOnly=false)
     {
         if(angeOnly)return Exchange().OrderBy(h=>h.Box.Y).ThenBy(h=>h.Box.X).ToArray();
+        var trial=TrialGrid();
+        if(!trial.IsEmpty)return TrialRewards(trial);
         // Even when all rewards are unpriced the panel is still Expedition.
         // Do not reinterpret runes or HUD elements as stash/Ange items.
         var recipes=Recipes();

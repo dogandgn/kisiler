@@ -35,7 +35,7 @@ internal static class Ui
     internal static string UnitHeading=>English?"CURRENCY":"FİYAT BİRİMİ";
     internal static string Highest=>English?"By highest trade volume":"En yüksek işlem hacmine göre";
     internal static string Fixed=>English?"All items in ":"Tüm eşyalarda ";
-    internal static string Scan=>English?"Scan Ange, Stash and Inventory":"Ange, Stash ve Inventory’yi tara";
+    internal static string Scan=>English?"Scan visible items and rewards":"Görünen eşyaları ve ödülleri tara";
     internal static string Clear=>English?"Clear price overlays":"Fiyatları ekrandan kaldır";
     internal static string ShiftHint=>English?"In Ange, scroll with Shift. Release to refresh.":"Ange’de Shift ile kaydır, yenilemek için bırak.";
     internal static string SearchHelp=>English?"Search by name. Middle-click to refresh Ange.":"İngilizce eşya adıyla ara. Ange’de orta tıkla yenile.";

@@ -1,10 +1,10 @@
 # KİŞİLER · Path of Exile 2 price checker
 
-**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/kisiler/releases/download/v1.6.3/KISILER-1.6.3-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/kisiler/releases)
+**[Download for Windows x64 · Windows için indir](https://github.com/dogandgn/kisiler/releases/download/v1.6.4/KISILER-1.6.4-win-x64.zip)** &nbsp; · &nbsp; [English guide](README.en.md) &nbsp; · &nbsp; [Türkçe kılavuz](README.tr.md) &nbsp; · &nbsp; [Releases / Sürümler](https://github.com/dogandgn/kisiler/releases)
 
-KİŞİLER is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inventory, Expedition Runeshape Combinations or Ange Currency Exchange list once, then hover over items to see estimated prices from [poe.ninja](https://poe.ninja/docs/api). Compare Chaos, Exalted and Divine Orb values without switching windows.
+KİŞİLER is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inventory, Trial of Chaos reward grid, Expedition Runeshape Combinations or Ange Currency Exchange list once, then hover over items to see estimated prices from [poe.ninja](https://poe.ninja/docs/api). Compare Chaos, Exalted and Divine Orb values without switching windows.
 
-**KİŞİLER**, Path of Exile 2 için Türkçe ve İngilizce bir fiyat kontrol aracıdır. Stash, Inventory, Expedition’daki Runeshape Combinations veya Ange listesini bir kez tara. Eşyaların üzerine geldiğinde yaklaşık birim fiyatını, okunabilen yığınların toplamını ve diğer para birimlerindeki karşılığını gör.
+**KİŞİLER**, Path of Exile 2 için Türkçe ve İngilizce bir fiyat kontrol aracıdır. Stash, Inventory, Trial of Chaos ödül kutusu, Expedition’daki Runeshape Combinations veya Ange listesini bir kez tara. Eşyaların üzerine geldiğinde yaklaşık birim fiyatını, okunabilen yığınların toplamını ve diğer para birimlerindeki karşılığını gör.
 
 | English | Türkçe |
 |:---:|:---:|
@@ -12,10 +12,12 @@ KİŞİLER is a **PoE 2 price overlay** for Windows. Scan a visible Stash, Inven
 
 ## English
 
-1. Download **KISILER-1.6.3-win-x64.zip** from [Releases](https://github.com/dogandgn/kisiler/releases/tag/v1.6.3), extract it and open `KİŞİLER.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
+1. Download **KISILER-1.6.4-win-x64.zip** from [Releases](https://github.com/dogandgn/kisiler/releases/tag/v1.6.4), extract it and open `KİŞİLER.exe`. The Windows 10 (2004+) and 11 x64 package includes .NET. The executable has no Windows Authenticode signature.
 2. Select **EN** at the top right. The first launch defaults to Turkish. Choose your league, then click **Minimize and play**.
 3. In PoE 2, use **Windowed Fullscreen** and English item names. Open your Stash, Inventory or Ange’s **I Have / I Want** list. Move the pointer off any tooltip and press **F7**.
 4. Hover over an item to see its price. Scan again after changing tabs, moving items or changing the search filter. Press **F8** to clear the overlay.
+
+In **Trial of Chaos**, press **F7** each round to see estimates beside the 2×2 reward grid. Hover over a Currency or Soul Core icon for details. **/ea** means the stack count was unclear. Click or press **F8** to clear prices.
 
 In **Expedition → Runeshape Combinations**, press **F7** to see prices beside detected rewards. **Price unknown** means the reward has no verified price. **Unreadable** means the text could not be read. Scan again after scrolling.
 
@@ -25,10 +27,12 @@ For a still preview, open the game panel first and click **Take screenshot** in 
 
 ## Türkçe
 
-1. [Sürümler](https://github.com/dogandgn/kisiler/releases/tag/v1.6.3) bölümünden **KISILER-1.6.3-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `KİŞİLER.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
+1. [Sürümler](https://github.com/dogandgn/kisiler/releases/tag/v1.6.4) bölümünden **KISILER-1.6.4-win-x64.zip** dosyasını indir. ZIP’i çıkar ve `KİŞİLER.exe` dosyasını aç. Windows 10 (2004+) ve 11 x64 paketine .NET dahildir. EXE dosyasının Windows Authenticode imzası yoktur.
 2. Sağ üstten **TR** veya **EN** seç. Dil tercihin kaydedilir. Karakterinin ligini seçip **Küçült ve oyna** düğmesine bas.
 3. PoE 2’de **Windowed Fullscreen** ve İngilizce eşya adlarını kullan. Stash, Inventory veya Ange’de **I Have / I Want** listesini aç. Eşya açıklaması kapanınca **F7**’ye bas.
 4. Fiyatı görmek için eşyanın üzerine gel. Sekmeyi, eşyaları veya arama filtresini değiştirdiğinde yeniden tara. Etiketleri **F8** ile temizle.
+
+**Trial of Chaos** ekranında her turda **F7**’ye bas. Fiyatlar 2×2 ödül kutusunun iki yanında görünür. Ayrıntılar için Currency veya Soul Core simgesinin üzerine gel. **/adet** işareti, adet okunamadığı için birim fiyat gösterildiğini belirtir. Tıklayınca veya **F8**’e basınca fiyatlar temizlenir.
 
 **Expedition → Runeshape Combinations** ekranında **F7** ile tara. Algılanan satırın sağında fiyat görünür. **Fiyat belirsiz** o ödüle ait doğrulanmış fiyat bulunmadığını, **Okunamadı** ise metnin okunamadığını gösterir. Listeyi kaydırınca tekrar tara.
 
@@ -38,9 +42,9 @@ Sabit önizleme için oyun panelini aç ve KİŞİLER’de **Ekran görüntüsü
 
 ## Updates and shortcuts · Güncelleme ve kısayollar
 
-**1.4 / 1.5 / 1.6 → 1.6.3** · Open **Settings → Check for updates** or download the ZIP. If you use 1.3, download the ZIP manually. An in-place update preserves your existing executable name, shortcuts and preferences. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
+**1.4 / 1.5 / 1.6 / 1.6.3 → 1.6.4** · Open **Settings → Check for updates** or download the ZIP. If you use 1.3, download the ZIP manually. An in-place update preserves your existing executable name, shortcuts and preferences. Startup checks and notifications are on by default. Beta builds and automatic installation are opt-in. Click **Scan** or **Clear** and press a new shortcut. Press **Esc** to cancel or **Reset keys** to restore F7 and F8.
 
-**1.4 / 1.5 / 1.6 → 1.6.3** · **Ayarlar → Şimdi kontrol et** seçeneğini kullan veya ZIP’i indir. 1.3 kullanıyorsan ZIP’i elle indir. Otomatik güncelleme mevcut EXE adını, kısayollarını ve tercihlerini korur. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
+**1.4 / 1.5 / 1.6 / 1.6.3 → 1.6.4** · **Ayarlar → Şimdi kontrol et** seçeneğini kullan veya ZIP’i indir. 1.3 kullanıyorsan ZIP’i elle indir. Otomatik güncelleme mevcut EXE adını, kısayollarını ve tercihlerini korur. Açılışta kontrol ve bildirimler açık, beta sürümleri ve otomatik kurulum kapalı gelir. **Tara** veya **Temizle** düğmesine basıp kısayolunu gir. **Esc** ile iptal et veya **Varsayılanlar** ile F7 ve F8’e dön.
 
 | English | Türkçe |
 |:---:|:---:|

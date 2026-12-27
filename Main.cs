@@ -397,7 +397,7 @@ sealed partial class Dashboard:PanelWindow
         catch(Exception){if(!IsDisposed&&version==captureVersion){Clear();Note(Ui.CaptureError,3500);}}
         finally{if(!IsDisposed&&version==captureVersion){scanning=false;if(!ange.Armed)Listen(false);}}
     }
-    internal static string Totals(Hit[] hits)=>string.Join("   ·   ",hits.GroupBy(h=>h.Recipe?"Expedition":h.Ange?"Ange":h.Inventory?"Inventory":"Stash").Select(g=>g.Key+" "+g.Count()));
+    internal static string Totals(Hit[] hits)=>string.Join("   ·   ",hits.GroupBy(h=>h.Source).Select(g=>g.Key+" "+g.Count()));
     internal static MessageText Summary(Hit[] hits)=>hits.Length==0?Ui.RetryScan:Ui.Summary.With(Totals(hits));
     bool takingScreenshot;
     internal ScreenshotSource Source=new();

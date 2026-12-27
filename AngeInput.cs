@@ -40,14 +40,14 @@ sealed class AngeInput
     internal Rectangle Area {get;private set;}
     internal Rectangle Menu {get;private set;}
     public bool Armed=>!Area.IsEmpty;
-    bool categoryDown,dragging,middleDown,shiftHeld,shiftScrolled,entered,recipes;
+    bool categoryDown,dragging,middleDown,shiftHeld,shiftScrolled,entered,staticRewards;
     long outsideSince;
-    public void Reset(){Area=Menu=Rectangle.Empty;recipes=categoryDown=dragging=middleDown=shiftHeld=shiftScrolled=entered=false;outsideSince=0;}
+    public void Reset(){Area=Menu=Rectangle.Empty;staticRewards=categoryDown=dragging=middleDown=shiftHeld=shiftScrolled=entered=false;outsideSince=0;}
     public void Arm(Rectangle client,IEnumerable<Hit> hits)
     {
         Reset();
-        if(hits.Any(h=>h.Recipe)){
-            recipes=true;
+        if(hits.Any(h=>h.Recipe||h.Trial)){
+            staticRewards=true;
             Area=client;
             return;
         }
@@ -63,7 +63,7 @@ sealed class AngeInput
     }
     internal bool Outside(Point pt,long now)
     {
-        if(!Armed||recipes)return false;
+        if(!Armed||staticRewards)return false;
         if(Area.Contains(pt)){entered=true;outsideSince=0;return false;}
         if(outsideSince==0)outsideSince=now;
         return now-outsideSince>=(entered?350:3000);
@@ -71,7 +71,7 @@ sealed class AngeInput
     // One Shift press can authorize at most one read, on release, even for a long scroll.
     public ActionKind Shift(bool down,Point pt)
     {
-        if(!Armed||recipes||shiftHeld==down)return ActionKind.Ignore;
+        if(!Armed||staticRewards||shiftHeld==down)return ActionKind.Ignore;
         shiftHeld=down;
         if(down||!shiftScrolled)return ActionKind.Ignore;
         shiftScrolled=false;
@@ -80,7 +80,7 @@ sealed class AngeInput
     public ActionKind Mouse(ushort flags,Point pt,bool shift=false)
     {
         if(!Armed)return ActionKind.Ignore;
-        if(recipes)return (flags&0xc15)!=0?ActionKind.Clear:ActionKind.Ignore;
+        if(staticRewards)return (flags&0xc15)!=0?ActionKind.Clear:ActionKind.Ignore;
         if((flags&0xc00)!=0)
         {
             categoryDown=dragging=false;

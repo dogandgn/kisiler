@@ -1,6 +1,6 @@
 [Home](README.md) · [Türkçe](README.tr.md)
 
-# KİŞİLER 1.6.3 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.4 | Path of Exile 2 | Windows x64
 
 ## Get started
 
@@ -11,7 +11,7 @@
 
 ## Settings, shortcuts and updates
 
-In 1.4, 1.5 or 1.6, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6.3-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
+In versions 1.4 through 1.6.3, open Settings → Check for updates. To install manually, close the old copy and extract KISILER-1.6.4-win-x64.zip into a new folder. An in-place update preserves the existing executable name and shortcuts. Keep the executable in a writable folder. From 1.4 onward, the app checks this project's GitHub Releases at launch by default. A push alone does not trigger notifications.
 
 - Open Settings in the upper left. Click Scan or Clear, then press a key or a combination such as Ctrl+F9. Esc cancels. Reset keys restores F7 and F8. These are the defaults used in the examples below. Choose keys that do not conflict with your game controls. While PoE 2 has focus, KİŞİLER reserves those shortcuts. Some keys are reserved by the app or Windows.
 - Startup checks and notifications are on by default. Automatic installation and beta releases are off. Enabling automatic installation allows KİŞİLER to download, replace its executable and restart on startup. Keep the window in focus. Switching to the game before handoff interrupts installation.
@@ -24,6 +24,12 @@ In 1.4, 1.5 or 1.6, open Settings → Check for updates. To install manually, cl
 Open a panel, move the pointer away from items and wait for any tooltip to disappear. Press F7 once. Hover over a recognized item to see its name, unit price and conversions. When a stack count above one is readable, the card also shows the total.
 
 Press F7 again after moving items, splitting stacks or changing tabs. F8 clears the results. Switching away from the game clears the overlay too.
+
+## Trial of Chaos
+
+Press F7 with the Trialmaster’s 2×2 reward grid visible. Prices appear beside their respective columns. Hover for details. Clicking, scrolling or pressing F8 clears the labels. Scan again each round.
+
+KİŞİLER matches Currency and Soul Core icons against its catalog. A badge shows the stack total when the count is readable. **/ea** marks a unit price when the quantity is unclear. **Price unknown** means there is no single verified quote. **Unreadable** means the icon could not be matched. If a tooltip covers an icon, move the pointer away and scan again. F7 uses the latest available price data.
 
 ## Expedition · Runeshape Combinations
 

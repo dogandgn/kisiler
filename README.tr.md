@@ -1,6 +1,6 @@
 [Ana sayfa](README.md) · [English](README.en.md)
 
-# KİŞİLER 1.6.3 | Path of Exile 2 | Windows x64
+# KİŞİLER 1.6.4 | Path of Exile 2 | Windows x64
 
 ## İLK AÇILIŞ
 
@@ -18,7 +18,7 @@
 
 ## Ayarlar, kısayollar ve güncellemeler
 
-1.4, 1.5 veya 1.6 kullanıyorsan Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6.3-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
+1.4 ile 1.6.3 arasındaki sürümlerde Ayarlar → Şimdi kontrol et seçeneğini kullan. Otomatik güncelleme eski EXE adını ve kısayollarını korur. Elle kurulum için eski uygulamayı kapatıp KISILER-1.6.4-win-x64.zip dosyasını indir. ZIP’i yazma iznin olan bir klasöre çıkar. EXE dosyasının adını değiştirme. 1.4’ten itibaren uygulama, açılışta bu projenin GitHub Releases bölümünü kontrol eder. Yalnızca kod değişikliği yayımlamak bildirim göndermez.
 
 - Sol üstten Ayarlar’ı aç. Tara veya Temizle düğmesine tıkla. Tuşa ya da Ctrl+F9 gibi bir birleşime bas. Esc iptal eder. Varsayılanlar düğmesi F7 ve F8’i geri getirir. Aşağıdaki örneklerde bu varsayılan tuşlar kullanılır. Oyun öndeyken atadığın kısayolları KİŞİLER kullanır. Oyun kontrolleriyle çakışmayan tuşlar seç. Bazı tuşları Windows veya uygulama kendine ayırır.
 - Açılışta kontrol ve bildirimler varsayılan olarak açıktır. Otomatik kurulum ve beta sürümleri kapalıdır. Otomatik kurulumu açarsan uygulama yeni sürümü indirip kendini yenileyebilir ve yeniden başlatabilir. Kurulum bitene kadar KİŞİLER’i ön planda tut. Oyun öne geçerse kurulum başlamaz.
@@ -33,6 +33,12 @@ Tanınan eşyanın üzerine gel. Kartta birim fiyatı ve diğer iki kurdaki kar�
 Adet birden fazlaysa ve okunabiliyorsa toplam gösterilir. Adet belirsizse birim fiyatı kullan.
 Sekme veya içerik değiştiğinde F7 ile tekrar tara. F8 kartları ve etiketleri kaldırır.
 Pencere değiştirince sonuçlar temizlenir.
+
+## TRIAL OF CHAOS
+
+Trialmaster’ın 2×2 ödül kutusu görünürken F7’ye bas. Sol sütunun fiyatları solda, sağ sütunun fiyatları sağda görünür. Ayrıntılar için simgenin üzerine gel. Bir tıklama, kaydırma veya F8 etiketleri temizler. Her yeni turda tekrar tara.
+
+Uygulama Currency ve Soul Core simgelerini katalogla karşılaştırır. Adet okunduğunda etikette yığının toplamı, okunamadığında **/adet** ile birim fiyat gösterilir. **Fiyat belirsiz** doğrulanmış tek fiyat bulunmadığını, **Okunamadı** ise simgenin eşleştirilemediğini belirtir. Açıklama simgeyi kapatıyorsa imleci kutunun dışına alıp yeniden tara. F7 son fiyat verisini kullanır.
 
 ## EXPEDITION · RUNESHAPE COMBINATIONS
 

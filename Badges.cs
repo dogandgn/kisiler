@@ -11,13 +11,28 @@ sealed class Badges:Tip
         int w=Math.Max(88,row.Height*13/4),h=Math.Max(17,row.Height*3/4);
         return new(row.Right+Math.Max(3,row.Height/8),row.Top+(row.Height-h)/2,w,h);
     }
+    internal static Rectangle BadgeBox(Rectangle rect,Hit hit)
+    {
+        if(!hit.Trial)return hit.Recipe?PriceBox(rect):rect;
+        int side=rect.Height,gap=Math.Max(5,side*3/5);
+        int w=Math.Max(68,side*5/2),h=Math.Min(side,Math.Max(16,side*3/5));
+        return new(hit.TrialColumn==0?rect.Left-gap-w:rect.Right+gap,rect.Top+(side-h)/2,w,h);
+    }
+    internal static string RewardPrice(Hit hit,Book book,out Color color)
+    {
+        color=Style.Dim;
+        if(hit.Variants!=null||!book.Items.TryGetValue(hit.Key,out var quote)||quote.Value<=0||!double.IsFinite(quote.Value))
+            return hit.MissingPrice;
+        color=Style.Currency(book.Preferred(quote));
+        string price=book.Price(quote,hit.Quantity??1);
+        if(hit.Trial&&hit.Quantity==null)price+=Ui.English?" /ea":" /adet";
+        return price;
+    }
     internal static void Draw(Graphics g,Rectangle rect,Hit h,Book data)
     {
-        if(h.Recipe){
-            var box=PriceBox(rect);
-            bool known=data.Items.TryGetValue(h.Key,out var q)&&q.Value>0&&double.IsFinite(q.Value);
-            var price=known?data.Price(q!,h.Quantity??1):h.MissingPrice;
-            var color=known?Style.Currency(data.Preferred(q!)):Style.Dim;
+        if(h.Recipe||h.Trial){
+            var box=BadgeBox(rect,h);
+            var price=RewardPrice(h,data,out var color);
             Style.PanelBox(g,box.X,box.Y,box.Width-1,box.Height-1,4,Style.Bg,Style.Border,true);
             using var f=Style.Font(Math.Min(box.Height*.56f,box.Width/Math.Max(6,price.Length)*1.51f),true);
             using var brush=new SolidBrush(color);
@@ -47,9 +62,9 @@ sealed class Badges:Tip
     }
     public void UpdateRows(Hit[] hits,Rectangle area,Book book)
     {
-        entries=hits.Where(h=>h.Ange||h.Recipe).ToArray();
+        entries=hits.Where(h=>h.HasBadge).ToArray();
         if(entries.Length==0){Hide();return;}
-        var overlay=entries.Select(h=>h.Recipe?PriceBox(h.Box):h.Box).Aggregate(Rectangle.Union);origin=overlay.Location;overlay.Offset(area.Location);
+        var overlay=entries.Select(h=>BadgeBox(h.Box,h)).Aggregate(Rectangle.Union);origin=overlay.Location;overlay.Offset(area.Location);
         Bounds=overlay;prices=book;
         if(!Visible)Show();
         Invalidate();

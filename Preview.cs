@@ -49,7 +49,7 @@ sealed class Preview:Form
         {
             var r=Display(hits[Index]);pointer=new Point(r.X+r.Width/2,r.Y+r.Height/2);
             var h=hits[Index];string q=book.Items.TryGetValue(h.Key,out var entry)?entry.Name+(entry.Value>0?" "+book.Price(entry):" "+Ui.NoPrice):
-                h.Reward is {} reward?reward.Title+" "+h.MissingPrice:h.Key;
+                h.Reward is {} reward?reward.Title+" "+h.MissingPrice:h.Trial?h.MissingPrice:h.Key;
             AccessibleDescription=q;AccessibilityNotifyClients(AccessibleEvents.DescriptionChange,-1);
         }
         Invalidate();
@@ -64,7 +64,7 @@ sealed class Preview:Form
         var g=e.Graphics;var pic=Picture;float d=Dpi(this);int w=(int)(ClientSize.Width/d);
         g.DrawImage(frame,pic);
         using var pen=new Pen(Color.FromArgb(170,Mint),1.3f);
-        foreach(var h in hits)if(h.Ange||h.Recipe)Badges.Draw(g,Display(h),h,book);else g.DrawRectangle(pen,Display(h));
+        foreach(var h in hits)if(h.HasBadge)Badges.Draw(g,Display(h),h,book);else g.DrawRectangle(pen,Display(h));
         var state=g.Save();Prepare(g,d);
         var msg=hits.Length==0?Ui.NoHits:Dashboard.Totals(hits);
         Style.Text(g,msg,14,6,w-90,32,13,Mint,true);

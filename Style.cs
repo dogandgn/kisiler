@@ -100,7 +100,7 @@ static class Style
         Surface(g,w,179);
         string name=q?.Name??Book.Seed.Items.GetValueOrDefault(h.Key)?.Name??(h.Reward is {Name.Length:>0}?h.Reward.Title:Ui.Item);
         var group=h.Key.Length==0?h.Reward?.Kind:h.Key.Split('/')[0];
-        Text(g,(h.Recipe?"EXPEDITION":h.Ange?"ANGE":h.Inventory?"INVENTORY":"STASH")+"   /   "+group,14,10,212,20,11,Dim,true);
+        Text(g,h.Source.ToUpperInvariant()+"   /   "+group,14,10,212,20,11,Dim,true);
         Text(g,h.Variants!=null?Ui.Variants:h.Ange?"× 1":h.Quantity is int qty?"× "+qty:Ui.Unknown,211,10,90,20,12,Dim,true,true);
         if(h.Variants is {} alt)name=alt.Length>3?name.Split(" (Level")[0]:Ui.Similar;
         Title(g,name,12,28,292,29,Math.Clamp(528f/name.Length,12,19),Gold);
@@ -130,7 +130,7 @@ static class Style
             Text(g,price,94,90,207,32,price.Length>14?17:22,Currency(unit),true,true);
             Text(g,b.Alternate(q!,qtyValue),14,119,287,18,12,Dim,false,true);
         }
-        else if(h.Recipe)
+        else if(h.Recipe||h.Trial)
         {
             Text(g,h.MissingPrice,14,73,282,25,16,Gold,true);
             Text(g,h.Reward is {Name.Length:0}?Ui.RewardRetry:Ui.RewardNoQuote,14,98,285,27,13,Dim);
@@ -164,6 +164,15 @@ class Tip:Form
         float scale=Math.Clamp(area.Height/1080f,.91f,1.7f);
         var size=new Size((int)Math.Ceiling((h==null?356:316)*scale),(int)Math.Ceiling((h==null?48:179)*scale));
         var origin=h==null?new Point(area.Left+(area.Width-size.Width)/2,area.Top+(int)(area.Height*.135)):OverlaySession.Place(area,cursor,size,(int)(22*scale));
+        if(h is {Trial:true}){
+            // Keep the whole 2x2 grid and both columns of prices visible.
+            var cell=h.Box;
+            cell.Offset(area.Location);
+            var badge=Badges.BadgeBox(cell,h);
+            int x=h.TrialColumn==0?badge.Left-size.Width-10:badge.Right+10;
+            if(x>=area.Left&&x+size.Width<=area.Right)
+                origin=new Point(x,Math.Clamp(cell.Top,area.Top,Math.Max(area.Top,area.Bottom-size.Height)));
+        }
         bool changed=hit!=h||data!=b||text!=note||offline!=old||Size!=size;
         hit=h;data=b;note=text;offline=old;factor=scale;Bounds=new(origin,size);
         if(changed)Invalidate();

@@ -150,6 +150,8 @@ static class RepaintChecks
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         RewardChecks.Run();
         if(args.Length>0)output=Directory.CreateDirectory(args[0]).FullName;
+        TrialChecks.Run();
+        if(args.Length==3)TrialChecks.Screens(args[1],args[2]);
         ExpeditionOverlay();
         using var host=new Form{ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=new(-3500,-2500)};
         host.Show();Application.DoEvents();
