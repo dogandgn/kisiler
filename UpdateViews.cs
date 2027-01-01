@@ -5,7 +5,7 @@ namespace Kisiler;
 
 sealed partial class Dashboard
 {
-    internal readonly ActionButton SettingsButton=new(""){TabIndex=11};
+    internal readonly ActionButton SettingsButton=new(""){TabIndex=12};
     CancellationTokenSource? updateCheck;
     Offer? pending;
     UpdatePrefs prefs=new();
@@ -129,18 +129,18 @@ sealed partial class UpdateSettings:UpdateForm
     bool working,changing;
     CheckBox Toggle(int y,bool selected)=>Put(new SettingToggle{AutoSize=false,BackColor=Style.Panel,
         Font=Style.Font(14*Dpi(this)),ForeColor=Ink,Cursor=Cursors.Hand,Checked=selected,UseVisualStyleBackColor=false},38,y,W-76,36);
-    internal UpdateSettings(UpdatePrefs current,string root,Action<bool> change):base(574)
+    internal UpdateSettings(UpdatePrefs current,string root,Action<bool> change):base(638)
     {
         folder=root;Preferences=current;language=change;
         TR=Put(new ActionButton("Türkçe"),W-218,89,92,34);
         EN=Put(new ActionButton("English"),W-122,89,98,34);
         TR.Click+=(_,_)=>Choose(false);EN.Click+=(_,_)=>Choose(true);
         SetupShortcuts();
-        Startup=Toggle(260,current.Startup);Notify=Toggle(297,current.Notify);
-        Auto=Toggle(334,current.Auto);Beta=Toggle(371,current.Beta);
+        Startup=Toggle(324,current.Startup);Notify=Toggle(361,current.Notify);
+        Auto=Toggle(398,current.Auto);Beta=Toggle(435,current.Beta);
         foreach(var c in new[]{Startup,Notify,Auto,Beta})c.CheckedChanged+=(_,_)=>Save();
-        Check=Put(new ActionButton("",true),24,491,W-157,42);
-        Done=Put(new ActionButton(""),W-129,491,105,42);
+        Check=Put(new ActionButton("",true),24,555,W-157,42);
+        Done=Put(new ActionButton(""),W-129,555,105,42);
         Done.Click+=(_,_)=>Close();CancelButton=Done;
         Check.Click+=async (_,_)=>await CheckNow();
         Localize();
@@ -201,15 +201,17 @@ sealed partial class UpdateSettings:UpdateForm
         Style.Text(g,T("KISAYOLLAR","SHORTCUTS"),26,130,165,24,12,Gold,true);
         Style.Text(g,T("Tara","Scan"),26,156,170,23,12,Ink);
         Style.Text(g,T("Temizle","Clear"),W/2+6,156,170,23,12,Ink);
-        Style.Text(g,T("GÜNCELLEMELER","UPDATES"),26,228,166,25,12,Gold,true);
-        Style.Text(g,"KİŞİLER   "+Updates.Current,W-186,228,160,25,12,Dim,true,true);
-        PanelBox(g,25,256,W-50,157,6,Style.Panel,Border,true);
+        Style.Text(g,T("Harita tara","Scan map"),26,220,170,23,12,Ink);
+        Style.Text(g,T("Haritayı onayla","Confirm map"),W/2+6,220,180,23,12,Ink);
+        Style.Text(g,T("GÜNCELLEMELER","UPDATES"),26,292,166,25,12,Gold,true);
+        Style.Text(g,"KİŞİLER   "+Updates.Current,W-186,292,160,25,12,Dim,true,true);
+        PanelBox(g,25,320,W-50,157,6,Style.Panel,Border,true);
         Style.Text(g,Preferences.Auto?T("Oyun ön plandayken kurulum bekler.","Installation waits while the game is in focus."):
-            T("Kurulum için önce onay istenir.","You choose when to install."),26,421,W-52,24,13,Dim);
+            T("Kurulum için önce onay istenir.","You choose when to install."),26,485,W-52,24,13,Dim);
         var s=message.Value;
         if(s==""&&!string.IsNullOrEmpty(Preferences.Skip))s=T("Atlanan sürüm  ·  ","Skipped version  ·  ")+Preferences.Skip;
-        Style.Text(g,s,26,449,W-52,32,13,Gold,true);
-        Title(g,"GitHub   ·   dogandgn / kisiler",12,537,W-24,21,11,Dim);
+        Style.Text(g,s,26,513,W-52,32,13,Gold,true);
+        Title(g,"GitHub   ·   dogandgn / kisiler",12,601,W-24,21,11,Dim);
     }
 }
 

@@ -12,20 +12,39 @@ internal static class Program
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Ui.English=new Prices().LoadEnglish();
-        using var singleton=new Mutex(true,"Local\\HoverPrice.PoE2.v1",out bool fresh);
         const string signal=@"Local\HoverPrice.PoE2.Show";
-        if(!fresh){
-            if(EventWaitHandle.TryOpenExisting(signal,out var running)){
-                using(running)running.Set();
-                return 0;
-            }
-            MessageBox.Show(Ui.AlreadyOpen,Ui.Name);return 1;
-        }
+        // An updater must be able to detect startup failure without a modal dialog.
+        bool updating=args.FirstOrDefault() is "--updated" or "--restored";
+        using var singleton=Acquire(@"Local\HoverPrice.PoE2.v1",signal,()=>!updating&&
+            MessageBox.Show(Ui.OtherVersion,Ui.Name,MessageBoxButtons.RetryCancel,MessageBoxIcon.Information)==DialogResult.Retry);
+        if(singleton==null)return 0;
+        using var build=new EventWaitHandle(false,EventResetMode.ManualReset,signal+"."+Updates.Current);
         using var restore=new EventWaitHandle(false,EventResetMode.AutoReset,signal);
         using var window=new Dashboard(restore:restore);
+        window.StartInTray=args is ["--tray"];
         window.Shown+=(_,_)=>UpdateInstall.Ready(args);
         Application.Run(window);
         return 0;
+    }
+    // Keep the original singleton and restore names so pre-1.7.2 clients still
+    // see one instance. Never silently reactivate a different version.
+    internal static Mutex? Acquire(string name,string signal,Func<bool> retry)
+    {
+        while(true){
+            var singleton=new Mutex(false,name,out bool fresh);
+            if(fresh)return singleton;
+            singleton.Dispose();
+            if(EventWaitHandle.TryOpenExisting(signal+"."+Updates.Current,out var build)){
+                using(build){
+                    if(EventWaitHandle.TryOpenExisting(signal,out var running)){
+                        using(running)running.Set();
+                    }
+                }
+                return null;
+            }
+            // Do not retain a handle to the previous instance while waiting.
+            if(!retry())return null;
+        }
     }
 }
 internal sealed class ActionButton:Button
@@ -90,9 +109,9 @@ sealed partial class Dashboard:PanelWindow
     readonly System.Windows.Forms.Timer timer=new(){Interval=120};
     internal readonly LeaguePicker League=new(){TabIndex=0};
     internal readonly UnitButton[] Units=Enum.GetValues<UnitMode>().Select(m=>new UnitButton(m)).ToArray();
-    internal readonly ActionButton Turkish=new("TR"){TabIndex=9,AccessibleName="Türkçe"},English=new("EN"){TabIndex=10,AccessibleName="English"};
-    internal readonly ActionButton Reload=new(Ui.Reload){TabIndex=1},Screenshot=new(Ui.Screenshot){TabIndex=7},PlayButton=new(Ui.Play,true){TabIndex=8};
-    internal readonly TextBox Search=new(){PlaceholderText=Ui.SearchHint,AccessibleName=Ui.SearchName,BackColor=Style.Panel,ForeColor=Ink,BorderStyle=BorderStyle.None,TabIndex=6,MaxLength=96,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.CustomSource};
+    internal readonly ActionButton Turkish=new("TR"){TabIndex=10,AccessibleName="Türkçe"},English=new("EN"){TabIndex=11,AccessibleName="English"};
+    internal readonly ActionButton Reload=new(Ui.Reload){TabIndex=1},Screenshot=new(Ui.Screenshot){TabIndex=8},PlayButton=new(Ui.Play,true){TabIndex=9};
+    internal readonly TextBox Search=new(){PlaceholderText=Ui.SearchHint,AccessibleName=Ui.SearchName,BackColor=Style.Panel,ForeColor=Ink,BorderStyle=BorderStyle.None,TabIndex=7,MaxLength=96,AutoCompleteMode=AutoCompleteMode.SuggestAppend,AutoCompleteSource=AutoCompleteSource.CustomSource};
     internal string SearchResult="";
     internal void UpdateSearch(bool refresh=false)
     {
@@ -125,13 +144,14 @@ sealed partial class Dashboard:PanelWindow
         test=testMode;prices=storage??new();
         Ui.English=prices.LoadEnglish();
         AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.FixedSingle;
-        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text=Ui.Name+" "+Updates.Current[1..]+"   ·   PoE 2";KeyPreview=true;
+        StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;Text=Ui.Name+" "+Updates.DisplayVersion+"   ·   PoE 2";KeyPreview=true;
         if(!testMode){using var icon=Vision.Resource("price.ico");Icon=new Icon(icon);}
         BackColor=Bg;ForeColor=Ink;DoubleBuffered=true;
         data=prices.Load(prices.Current());
         League.SelectedIndex=Array.IndexOf(Prices.Leagues,data.League);
         Controls.AddRange([League,Reload,Screenshot,PlayButton,Search,Turkish,English]);
         Shortcuts.Current=Shortcuts.Load(prices.Folder);
+        SetupExpedition();
         SetupUpdates();
         Turkish.Click+=(_,_)=>SetLanguage(false);
         English.Click+=(_,_)=>SetLanguage(true);
@@ -152,8 +172,9 @@ sealed partial class Dashboard:PanelWindow
         UpdateSearch(true);
         League.SelectedIndexChanged+=(_,_)=>{
             if(League.SelectedItem is not string l||l==data.League)return;
-            request?.Cancel();lastResult=default;Clear();Busy=false;Offline=false;
+            request?.Cancel();lastResult=default;Clear();ResetDesk();dig=new(){Farm=Profile};otherSite=beforeReview=null;Busy=false;Offline=false;
             data=prices.Load(l);prices.Select(l);UpdateSearch(true);
+            if(UseDesk)StartDesk();
             if(!test)StartRefresh(false);
         };
         Reload.Click+=(_,_)=>StartRefresh(true);
@@ -163,7 +184,7 @@ sealed partial class Dashboard:PanelWindow
             if(e.KeyCode==Keys.Escape && !League.DroppedDown){if(Search.Focused)Search.Clear();else Clear();e.Handled=true;}
         };
         timer.Tick+=(_,_)=>Tick();
-        Shown+=(_,_)=>{if(!test){timer.Start();StartRefresh(false);}};
+        Shown+=(_,_)=>{if(!test){timer.Start();StartRefresh(false);if(UseDesk)StartDesk();}};
         LayoutUI();
     }
     void SetLanguage(bool english,bool save=true)
@@ -171,6 +192,7 @@ sealed partial class Dashboard:PanelWindow
         Ui.English=english;
         LocalizeSettings();
         LocalizeTray();
+        LocalizeExpedition();
         if(save)prices.SaveEnglish(english);
         Turkish.Primary=!english;English.Primary=english;
         Turkish.AccessibleDescription=English.AccessibleDescription=english?"Current language, English":"Seçili dil, Türkçe";
@@ -184,11 +206,12 @@ sealed partial class Dashboard:PanelWindow
         if(save)UpdateSearch();
         tip.Invalidate();badges.Invalidate();Invalidate(true);
     }
+    protected override int LogicalHeight=>668;
     internal void LayoutUI(int width=466)
     {
         float d=Dpi(this);
         int S(int x)=>(int)Math.Round(x*d);
-        int h=592;
+        int h=LogicalHeight;
         ClientSize=new(S(width),S(h));
         SettingsButton.SetBounds(S(25),S(width<410?10:15),S(90),S(28));
         Turkish.SetBounds(S(width-100),S(15),S(36),S(28));
@@ -202,16 +225,17 @@ sealed partial class Dashboard:PanelWindow
             int x=25+(width-46)*i/4;
             Units[i].SetBounds(S(x),S(224),S(25+(width-46)*(i+1)/4-x-4),S(34));
         }
-        Search.SetBounds(S(37),S(434),S(width-114),S(23));
-        Screenshot.SetBounds(S(25),S(498),S(width/2-29),S(43));
-        PlayButton.SetBounds(S(width/2+4),S(498),S(width/2-28),S(43));
+        LayoutDesk(width,d);
+        Search.SetBounds(S(37),S(510),S(width-114),S(23));
+        Screenshot.SetBounds(S(25),S(574),S(width/2-29),S(43));
+        PlayButton.SetBounds(S(width/2+4),S(574),S(width/2-28),S(43));
     }
     protected override void Relayout()=>LayoutUI();
     protected override void OnHandleDestroyed(EventArgs e){Unregister();base.OnHandleDestroyed(e);}
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        updateCheck?.Cancel();
-        timer.Stop();request?.Cancel();Clear();Unregister();tip.Dispose();badges.Dispose();timer.Dispose();base.OnFormClosing(e);
+        updateCheck?.Cancel();CloseDesk();
+        timer.Stop();request?.Cancel();Clear();Unregister();tip.Dispose();badges.Dispose();digOverlay.Dispose();timer.Dispose();base.OnFormClosing(e);
     }
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -229,18 +253,15 @@ sealed partial class Dashboard:PanelWindow
         Style.Text(g,"poe.ninja   ·   "+data.At+"   ·   "+Ui.Hourly,26,169,w-52,20,12,Dim);
         Style.Text(g,Ui.UnitHeading,26,197,106,23,11,Gold,true);
         Style.Text(g,Book.Mode==UnitMode.Auto?Ui.Highest:Ui.Fixed+Book.Mode,127,197,w-153,23,12,Dim,false,true);
-        PanelBox(g,26,274,w-52,112,6,Style.Panel,Border);
-        Key(g,Shortcuts.Current.ScanName,286,Ui.Scan,w);
-        Key(g,Shortcuts.Current.ClearName,319,Ui.Clear,w);
-        Style.Text(g,Ui.ShiftHint,39,353,w-78,23,12,Dim);
+        DrawExpeditionControls(g,w);
         using var dot=new SolidBrush(scanning||active&&!scanRegistered?Gold:Mint);
-        g.FillEllipse(dot,29,402,7,7);
-        Style.Text(g,Status.Value,43,389,w-65,33,13,active&&!scanRegistered?Gold:Ink,true);
-        PanelBox(g,26,424,w-52,38,6,Style.Panel,Search.Focused?Gold:Border,true);
-        Style.Text(g,"Ctrl+F",w-73,428,44,28,12,Dim);
-        if(SearchResult.Length>0)Style.Text(g,SearchResult,26,464,w-52,26,12,Gold);
-        else Style.Text(g,Ui.SearchHelp,26,464,w-52,26,12,Dim);
-        Title(g,Ui.Disclaimer,14,551,w-28,22,11,Dim);
+        g.FillEllipse(dot,29,478,7,7);
+        Style.Text(g,Status.Value,43,465,w-65,33,13,active&&!scanRegistered?Gold:Ink,true);
+        PanelBox(g,26,500,w-52,38,6,Style.Panel,Search.Focused?Gold:Border,true);
+        Style.Text(g,"Ctrl+F",w-73,504,44,28,12,Dim);
+        if(SearchResult.Length>0)Style.Text(g,SearchResult,26,540,w-52,26,12,Gold);
+        else Style.Text(g,Ui.SearchHelp,26,540,w-52,26,12,Dim);
+        Title(g,Ui.Disclaimer,14,627,w-28,22,11,Dim);
         AccessibleDescription=first+". "+market+". "+Status.Value+". "+Ui.Hotkeys;
     }
     static void Key(Graphics g,string key,int y,string text,int width)
@@ -249,7 +270,11 @@ sealed partial class Dashboard:PanelWindow
         int size=Math.Clamp(14+len*7,41,155);
         PanelBox(g,40,y,size,26,5,Bg,Border);
         Style.Title(g,key,40,y,size,25,len>16?11:12,Gold);
-        if(width-size<350)text=text==Ui.Scan?(Ui.English?"Scan items":"Eşyaları tara"):(Ui.English?"Clear prices":"Fiyatları temizle");
+        if(width-size<350){
+            if(text==Ui.Clear)text=Tr("Fiyatları temizle","Clear prices");
+            else if(text==Ui.Scan)text=Tr("Eşyaları tara","Scan items");
+            else text=Tr("Tara / yenile","Scan / refresh");
+        }
         Style.Text(g,text,51+size,y,width-91-size,26,14,Ink,true);
     }
     long Now=>Environment.TickCount64;
@@ -276,6 +301,7 @@ sealed partial class Dashboard:PanelWindow
             var b=await prices.Refresh(name,req.Token);
             if(req.IsCancellationRequested||name!=data.League)return;
             data=b;Offline=false;refreshDue=Now+3600000;UpdateSearch(true);
+            RefreshExpeditionPrices();
             if(session.Window!=0&&Game.Focused()==session.Window)badges.UpdateRows(session.Slots,session.Bounds,data);
         }
         catch(Exception)
@@ -293,6 +319,7 @@ sealed partial class Dashboard:PanelWindow
     void Unregister()
     {
         Listen(false);
+        UnbindMap();
         if(scanRegistered)Game.UnregisterHotKey(Handle,Game.ScanId);
         if(clearRegistered)Game.UnregisterHotKey(Handle,Game.ClearId);
         scanRegistered=clearRegistered=false;
@@ -302,11 +329,14 @@ sealed partial class Dashboard:PanelWindow
         if(test||enable==receivingMouse)return;
         if(MouseNotice.Set(enable?Handle:IntPtr.Zero))receivingMouse=enable;
     }
-    void Clear(bool keepAnge=false)
+    DigFrame? scannedBookMap;
+    void Clear(bool keepAnge=false,bool keepGuide=false)
     {
         if(!keepAnge){ange.Reset();Listen(false);}
         scanning=false;
-        captureVersion++;session.Clear();tip.Hide();badges.Hide();messageUntil=0;
+        PauseDig(keepGuide);
+        captureVersion++;session.Clear();scannedBookMap=null;tip.Hide();badges.Hide();messageUntil=0;
+        RestoreDeskAfterPrices();
         Status=lastResult==default?Ui.Switch:lastResult;Invalidate();
     }
     void Note(MessageText s,int ms=1600)
@@ -321,10 +351,12 @@ sealed partial class Dashboard:PanelWindow
         var game=Game.Focused();
         if(game!=lastGame)
         {
+            if(!UseDesk)dig.ForgetBook();
             Unregister();Clear();lastGame=game;active=game!=0;
             registerNext=0;timer.Interval=active?16:180;
         }
         if(!active)return;
+        BindMap();
         if((!scanRegistered||!clearRegistered)&&Now>=registerNext)
         {
             scanRegistered|=!scanRegistered&&Game.Register(Handle,Game.ScanId,Shortcuts.Current.Scan);
@@ -334,10 +366,15 @@ sealed partial class Dashboard:PanelWindow
             else {Status=Ui.ScanReady;Invalidate();}
         }
         var box=Game.Bounds(game);
-        if(box.Width<500||box.Height<300){if(scanning||ange.Armed||session.Window!=0)Clear();return;}
+        if(box.Width<500||box.Height<300){if(scanning||ange.Armed||session.Window!=0||tracking||digOverlay.Visible)Clear();return;}
         if(session.Window!=0&&box!=session.Bounds){Clear();return;}
-        if((ange.Armed||scanning||session.Window!=0)&&MouseNotice.DismissKey()){Clear();return;}
-        if(ange.Outside(Cursor.Position,Now)){Clear();return;}
+        if((ange.Armed||scanning||session.Window!=0)&&Source.DismissRequested()){
+            Clear(keepGuide:dig.CanRoute||digOverlay.Visible&&
+                digOverlay.Stage is DigStage.Reward or DigStage.Pair or DigStage.Unmatched);
+            return;
+        }
+        if(ange.Outside(Cursor.Position,Now)){Clear(keepGuide:dig.CanRoute);return;}
+        TickDig(box);
         if(ange.Armed)HandleAnge(ange.Shift(MouseNotice.Shift(),Cursor.Position));
         if(scanning)return;
         var p=Cursor.Position;
@@ -350,8 +387,8 @@ sealed partial class Dashboard:PanelWindow
     {
         switch(action)
         {
-            case ActionKind.Clear: Clear();break;
-            case ActionKind.Hide: Clear(true);break;
+            case ActionKind.Clear: Clear(keepGuide:dig.CanRoute||session.Slots.Any(s=>s.Recipe));break;
+            case ActionKind.Hide: Clear(true,keepGuide:dig.CanRoute);break;
             case ActionKind.Refresh: Snap(lastGame,true);break;
         }
     }
@@ -365,45 +402,153 @@ sealed partial class Dashboard:PanelWindow
                 if(Game.GetForegroundWindow()!=lastGame)Clear();
                 else if(ange.Armed)
                 {
+                    if((flags&1)!=0&&ExpeditionHelp.Checked&&!Reviewing&&scannedBookMap!=null&&scannedBookMap==dig.Map&&
+                        (dig.LastRead!=null||dig.PendingBook!=null)&&session.Slots.Any(s=>s.Recipe)){
+                        dig.Click(Point.Subtract(Cursor.Position,(Size)session.Bounds.Location));
+                        if(UseDesk)DeskChanged();
+                    }
                     HandleAnge(ange.Mouse(flags,Cursor.Position,MouseNotice.Shift()));
                 }
-                else if(scanning&&(flags&0xC15)!=0)Clear();
+                else if(scanning&&(flags&0xC15)!=0)Clear(keepGuide:dig.CanRoute);
             }
         }
-        if(m.Msg==0x312&&!test)
-        {
-            var id=(int)m.WParam;
-            if(id==Game.ClearId&&clearRegistered){Clear();if(active)Note(Ui.Cleared,850);}
-            else if(id==Game.ScanId&&scanRegistered&&!scanning&&Game.Focused()==lastGame&&lastGame!=0)Snap(lastGame);
-            return;
-        }
+        if(m.Msg==0x312&&!test){OnShortcut((int)m.WParam);return;}
         base.WndProc(ref m);
+    }
+    void OnShortcut(int id)
+    {
+        if(ExpeditionKey(id))return;
+        if(id==Game.ClearId&&clearRegistered){guidePaused=true;CancelReview();dig.ForgetBook();Clear();if(active)Note(Ui.Cleared,850);}
+        else if(id==Game.ScanId&&scanRegistered&&!scanning&&Source.Focused()==lastGame&&lastGame!=0)Snap(lastGame);
     }
     async void Snap(IntPtr h,bool angeOnly=false)
     {
-        Clear(angeOnly);int version=captureVersion;
+        var pointer=Source.Pointer();
+        var label=digOverlay.PointedLabel(pointer);
+        var preview=!UseDesk&&ExpeditionHelp.Checked&&!angeOnly?dig.Draft:null;
+        bool visibleReview=preview!=null&&digOverlay.Visible&&digOverlay.Stage==DigStage.Review&&!tabHidden;
+        // A price scan only borrows the screen. Rearm the approved route
+        // even if the capture is dismissed, empty or contains ordinary loot.
+        using var cover=CoverDesk();
+        Clear(angeOnly,keepGuide:dig.CanRoute);int version=captureVersion,revision=tabRevision;
         Listen(true);
         scanning=true;Status=Ui.Scanning;Invalidate();
         try
         {
             // Let the manually selected category render before its single read.
             if(angeOnly)await Task.Delay(105);
-            if(IsDisposed||version!=captureVersion||Game.Focused()!=h||MouseNotice.DismissKey())return;
+            if(IsDisposed||version!=captureVersion||Source.Focused()!=h||Source.DismissRequested())return;
             Game.DwmFlush();
             var box=Game.Bounds(h);
-            using var frame=Game.CaptureOnce(h,box);
+            using var frame=Source.Read(h,box);
             var book=data;
-            var hits=await Task.Run(()=>new Vision(frame,book).Scan(angeOnly));
-            if(IsDisposed||version!=captureVersion||Game.Focused()!=h||Game.Bounds(h)!=box||MouseNotice.DismissKey())return;
-            if(angeOnly&&hits.Length==0){Clear();return;}
+            bool readDig=!angeOnly&&ExpeditionHelp.Checked&&dig.Partial==null&&dig.Draft==null&&dig.Map!=null;
+            var approved=dig.Map;
+            string fieldText="";
+            bool deskScan=readDig&&UseDesk;
+            var bookReference=deskScan?Notes.Map:null;
+            bool inspectField=deskScan&&dig.PendingBook==null&&MoveFrom==0;
+            var (hits,reading,options)=await Task.Run(()=>{
+                var vision=new Vision(frame,book);
+                var found=vision.Scan(angeOnly);
+                // F7 always prices the captured list. Map matching is optional
+                // and must never drop a successful scan or approve a draft.
+                try{
+                    if(visibleReview)return (found,vision.ReadCurrent(preview!),Array.Empty<RecipePick>());
+                    if(readDig&&(found.Any(t=>t.Recipe)||found.Length==0)){
+                        var picks=RecipePick.Read(vision,found,book);
+                        if(inspectField&&found.Length==0&&picks.Length==0){
+                            try{fieldText=vision.ReadFieldPanel(frame);}catch{ /* Optional. Preserve the normal F7 result. */ }
+                        }
+                        try{return (found,vision.ReadBookMap(approved!,picks,bookReference),picks);}
+                        catch(Exception) when(deskScan&&RecipePick.Readable(picks)){
+                            // Position is optional. Keep a readable book for manual assignment.
+                            return (found,new DigFrame([],null,approved!.Width),picks);
+                        }
+                    }
+                }catch(Exception) when(found.Length!=0){/* Keep the prices. No map evidence. */}
+                return (found,(DigFrame?)null,Array.Empty<RecipePick>());
+            });
+            if(IsDisposed||version!=captureVersion||Source.Focused()!=h||Game.Bounds(h)!=box||Source.DismissRequested())return;
+            if(angeOnly&&hits.Length==0){Clear(keepGuide:dig.CanRoute);return;}
             ange.Arm(box,hits);
             session.Commit(h,box,hits);
+            if(preview!=null&&revision==tabRevision&&ReferenceEquals(preview,dig.Draft)){
+                digBounds=box;
+                if(reading!=null&&preview.OffsetTo(reading) is Point d)
+                    digOverlay.Present(box,dig,DigStage.Review,data,d);
+                else digOverlay.Present(box,dig,DigStage.AwaitingApproval,data);
+            }
             badges.UpdateRows(hits,box,data);
             lastResult=hits.Length==0?Ui.Miss:Ui.LastScan.With(Totals(hits));
-            if(ange.Armed&&!receivingMouse)Note(Ui.MouseError,2800);
-            else if(!angeOnly)Note(Summary(hits));
+            if(!angeOnly&&ExpeditionHelp.Checked&&Reviewing){
+                if(UseDesk&&hits.Any(hit=>hit.Recipe))
+                    DeskStatus(Tr("Fiyatlar oyunda. Taş kaydetmek için haritayı onayla.","Prices shown in game. Confirm the map to save stones."));
+                Note(Summary(hits));return;
+            }
+            if(reading!=null&&RecipePick.Readable(options)&&ReferenceEquals(approved,dig.Map))scannedBookMap=approved;
+            if(UseDesk&&!angeOnly&&(hits.Length==0||hits.Any(hit=>hit.Recipe))){
+                if(fieldText!=""&&ReferenceEquals(approved,dig.Map)){
+                    dig.PendingField=fieldText;
+                    DeskStatus(Tr("Etki okundu. Haritada doğru konuma sağ tıkla ve doğrula.","Effect read. Right-click the correct map location to confirm."));
+                    if(!test)Note(new("Etki okundu · Planlayıcıda konumu doğrula","Effect read · Confirm its position in the planner"),2200);
+                    return;
+                }
+                // A TAB-only F7 reuses the waiting book. It has no new price
+                // rows, but must still report the selected R and how to confirm.
+                bool pairing=reading!=null&&hits.Length==0&&dig.PendingBook!=null;
+                ReadDeskBook(frame,box,reading,options,hits,pointer,book);
+                if(dig.PendingBook!=null&&(pairing||RecipePick.Readable(options))){
+                    Note(PendingNotice(),4200);
+                }else if(pairing&&dig.PendingBook==null&&dig.LastRead is int paired&&!SaveFailed){
+                    Note(new($"R{paired} eşleştirildi",$"R{paired} assigned"),2400);
+                }else if(scannedBookMap!=null&&dig.LastRead is int id&&dig.PendingBook==null&&!SaveFailed){
+                    string progress=$"  ·  {dig.Readings.Count}/{dig.Stones.Length}  ·  {Shortcuts.Current.ClearName} ";
+                    Note(new($"R{id} "+(dig.Refreshed?"güncellendi":"kaydedildi")+progress+"fiyatı kapat",
+                        $"R{id} "+(dig.Refreshed?"updated":"saved")+progress+"clear prices"),2400);
+                }else if(hits.Any(hit=>hit.Recipe)){
+                    string message=SaveFailed?Tr("Kayıt diske yazılamadı.","Save failed."):DeskMessage;
+                    Note(new(message,message),2400);
+                }
+                return;
+            }
+            if(revision!=tabRevision&&hits.Length==0)return;
+            if(reading!=null&&!hits.Any(t=>t.Recipe)&&(!dig.Complete||hits.Length==0)&&dig.PendingBook is {} pending&&
+                (dig.Draft??dig.Map) is {} reference&&(hits.Length==0||reference.OffsetTo(reading)!=null)){
+                ReadRemnant(box,reading,pending.Options.Select(p=>p.Reprice(data)).ToArray(),pointer,true,
+                    show:revision==tabRevision,label:label);
+                return;
+            }
+            if(reading!=null&&hits.Length==0&&dig.Map is {} map){
+                digBounds=box;
+                if(dig.CanRoute){
+                    tracking=true;trackDue=Now;
+                    // The fresh TAB frame already identifies our map. A price
+                    // miss should not replace the guide with a missing-book panel.
+                    if(dig.Plan!=null&&dig.TrackingOffset(reading) is Point pan){
+                        dig.Offset=pan;tabHidden=false;
+                        digOverlay.Present(box,dig,DigStage.Route,data);
+                    }
+                    return;
+                }
+                if(map.OffsetTo(reading) is Point shift){
+                    digOverlay.Present(box,dig,DigStage.Ready,data,shift);
+                    return;
+                }
+                if(map.BookMiniOffset(reading)!=null){
+                    int nearby=dig.Identify(reading,Point.Empty,book:true);
+                    digOverlay.Present(box,dig,DigStage.MissingBook,data,nearby:nearby);
+                    return;
+                }
+            }
+            if(reading!=null&&hits.Any(t=>t.Recipe))ReadRemnant(box,reading,ReferenceEquals(book,data)?options:
+                options.Select(p=>p.Reprice(data)).ToArray(),pointer,show:revision==tabRevision,label:label);
+            if(ange.Armed&&!receivingMouse&&!test)Note(Ui.MouseError,2800);
+            else if(!angeOnly&&ExpeditionHelp.Checked&&!readDig&&hits.Any(t=>t.Recipe))
+                Note(new(Shortcuts.Current.MapName+" ile önce TAB haritasını tara.","Scan the TAB map first with "+Shortcuts.Current.MapName+"."),2600);
+            else if(!angeOnly&&(reading==null||hits.Length==0))Note(Summary(hits));
         }
-        catch(Exception){if(!IsDisposed&&version==captureVersion){Clear();Note(Ui.CaptureError,3500);}}
+        catch(Exception){if(!IsDisposed&&version==captureVersion){Clear(keepGuide:dig.CanRoute);Note(Ui.CaptureError,3500);}}
         finally{if(!IsDisposed&&version==captureVersion){scanning=false;if(!ange.Armed)Listen(false);}}
     }
     internal static string Totals(Hit[] hits)=>string.Join("   ·   ",hits.GroupBy(h=>h.Source).Select(g=>g.Key+" "+g.Count()));

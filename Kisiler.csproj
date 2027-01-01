@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
-    <Version>1.6.5</Version>
+    <Version>1.8</Version>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -15,10 +15,12 @@
     <PublishSingleFile Condition="'$(RuntimeIdentifier)'=='win-x64'">true</PublishSingleFile>
     <SelfContained>false</SelfContained>
     <DebugType>embedded</DebugType>
+    <!-- Local TEST runs alongside the game. Keep its scan loops optimized. -->
+    <Optimize Condition="'$(Configuration)'=='Debug'">true</Optimize>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
-    <EmbeddedResource Include="features.bin;seed.json;runeshapes.tsv;price.ico" />
+    <EmbeddedResource Include="features.bin;seed.json;runeshapes.tsv;price.ico;expedition-features.txt;ExpeditionTree.png" />
   </ItemGroup>
 </Project>

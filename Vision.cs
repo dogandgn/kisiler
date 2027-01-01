@@ -10,7 +10,9 @@ record Hit(Rectangle Box, string Key, int? Quantity, bool Inventory, double Scor
     public bool Trial=>TrialColumn>=0;
     public bool HasBadge=>Ange||Recipe||Trial;
     public string Source=>Trial?"Trial of Chaos":Recipe?"Expedition":Ange?"Ange":Inventory?"Inventory":"Stash";
-    public string MissingPrice=>Reward is {Name.Length:0}?Ui.Unreadable:Ui.UnknownPrice;
+    public string MissingPrice=>Reward is {Name.Length:0}?Ui.Unreadable:
+        Reward is {Kind:"Random"}&&Reward.Name.Contains("Unique",StringComparison.OrdinalIgnoreCase)
+            ?(Ui.English?"No fixed price":"Sabit fiyat yok"):Ui.UnknownPrice;
 }
 record Shape(string[] Keys, float[] Hue,float[] Contrast);
 sealed partial class Vision
@@ -52,29 +54,54 @@ sealed partial class Vision
     }
     readonly int W,H;
     readonly int[] rgb;
-    readonly byte[] blue;
+    byte[]? slotMask;
+    readonly FrameBuffer? buffer;
+    // Owned by a single tracking loop. No pixels are retained by DigFrame.
+    internal sealed class FrameBuffer
+    {
+        internal int[] Pixels=[];
+        internal byte[] Gray=[];
+        internal void Clear()
+        {
+            Array.Clear(Pixels);Array.Clear(Gray);
+        }
+        internal void Resize(int count)
+        {
+            if(Pixels.Length==count)return;
+            Pixels=new int[count];Gray=new byte[count];
+        }
+    }
     readonly double scale;
-    public Vision(Bitmap bmp,Book? live=null)
+    public Vision(Bitmap bmp,Book? live=null,FrameBuffer? reuse=null,double? mapScale=null)
     {
         if(live!=null)names=names.Concat(live.Items.Where(k=>!Book.Seed.Items.ContainsKey(k.Key)).Select(q=>(q.Key,Canon(q.Value.Name)))).ToArray();
         W=bmp.Width; H=bmp.Height;
         if(W<500||H<300||W>10000||H>5000) throw new ArgumentOutOfRangeException(nameof(bmp));
-        scale=Math.Min(H/1080d,W/1350d);
-        rgb=new int[W*H];blue=new byte[rgb.Length];
+        scale=mapScale??Math.Min(H/1080d,W/1350d);
+        buffer=reuse;
+        buffer?.Resize(W*H);
+        rgb=buffer?.Pixels??new int[W*H];
         var locked=bmp.LockBits(new(0,0,W,H),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
         try{for(int y=0;y<H;y++)Marshal.Copy(locked.Scan0+y*locked.Stride,rgb,y*W,W);}
         finally{bmp.UnlockBits(locked);}
+    }
+    byte[] SlotMask()
+    {
+        if(slotMask!=null)return slotMask;
+        var blue=new byte[rgb.Length];
         for(int i=0;i<rgb.Length;i++)
         {
             int p=rgb[i],r=(p>>16)&255,g=(p>>8)&255,b=p&255;
             if((b>=17 && b<65 && b-g>=10 && b-r>=8 && Math.Abs(r-g)<14)
                 || (g>20 && g<85 && g-r>12 && g-b>9 && Math.Abs(b-r)<22))blue[i]=1;
         }
+        return slotMask=blue;
     }
     int S(double n)=>Math.Max(1,(int)Math.Round(n*scale));
     // Look for filled slot corners, not for specific items at fixed coordinates.
     IEnumerable<(Rectangle box,int merit)> Slots(int x0,int x1,int y0,int y1)
     {
+        var blue=SlotMask();
         int a=S(3), d=S(2), lo=S(23),hi=S(55);
         int Corner(int i,int x,int y)=>blue[i]+blue[i+x]+blue[i+y]+blue[i+y+x];
         for(int y=y0;y<y1;y++)
@@ -204,7 +231,12 @@ sealed partial class Vision
     {
         if(angeOnly)return Exchange().OrderBy(h=>h.Box.Y).ThenBy(h=>h.Box.X).ToArray();
         var trial=TrialGrid();
-        if(!trial.IsEmpty)return TrialRewards(trial);
+        // Scenery can resemble the small Trial grid behind an open book.
+        // Only override it for a parchment row with actual ingredient tiles.
+        if(!trial.IsEmpty){
+            var book=Recipes(requireTiles:true);
+            return book.Count!=0?book.ToArray():TrialRewards(trial);
+        }
         // Even when all rewards are unpriced the panel is still Expedition.
         // Do not reinterpret runes or HUD elements as stash/Ange items.
         var recipes=Recipes();
@@ -231,6 +263,7 @@ sealed partial class Vision
     // Fallback for adjacent cells without an exposed corner. Reject dim placeholders.
     IEnumerable<Rectangle> GridCells(List<Hit> found)
     {
+        var blue=SlotMask();
         foreach(var (x0,y0,cols,rows,pitch) in new[]{(W-648.5*scale,590.6*scale,12,5,52.6*scale),
             (17.0*scale,126.5*scale,12,12,52.6*scale),(17.0*scale,126.5*scale,24,24,26.3*scale)})
         {

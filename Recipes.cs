@@ -66,6 +66,10 @@ sealed partial class Vision
             int? level=gem.Groups[2].Success?int.Parse(gem.Groups[2].Value):null;
             string name=GemName(kind,gem.Groups[3].Value.Trim().Replace('[','l'));
             var text=Canon(name)+(level?.ToString()??"");
+            // The book omits the multiplier for skill and support rewards.
+            // An exchange listing alone is not proof of the recipe or its level.
+            if(count==null&&rewards.TryGetValue(text,out var gemRecipe)&&
+                gemRecipe.Kind==kind&&gemRecipe.Quantity==1)count=1;
             var keys=names.Where(n=>n.Text==text&&n.Key.Split('/')[0] switch{
                 "LineageSupportGems" or "SupportGems"=>kind=="Support",
                 "SkillGems"=>kind=="Skill","SpiritGems"=>kind=="Spirit",_=>false
@@ -77,6 +81,8 @@ sealed partial class Vision
         var code=Canon(label);
         if(rewards.TryGetValue(code,out var recipe)){
             var info=new RewardLabel(recipe.Name,recipe.Kind);
+            // A pile is a single recipe result, not a quote for its contents.
+            if(recipe is {Kind:"Random" or "Pile",Quantity:1})count??=1;
             if(recipe.Kind is "Pile" or "Quest" or "Random")return (null,count,info);
             var exact=names.Where(n=>n.Text==code).ToArray();
             return (exact.Length==1?exact[0].Key:null,count,info);
@@ -136,7 +142,7 @@ sealed partial class Vision
         }
         return false;
     }
-    List<Hit> Recipes()
+    List<Hit> Recipes(bool requireTiles=false)
     {
         var rows=RewardRows();
         if(rows.Count==0)return [];
@@ -155,6 +161,7 @@ sealed partial class Vision
                     rows[i]=Rectangle.FromLTRB(left,b.Top,b.Right,b.Bottom);break;
                 }
         }
+        if(requireTiles&&!panel)return [];
         var labels=Labels(rows,true);
         var retry=scale<.8?Labels(rows,true,68):null;
         List<Hit> hits=[];

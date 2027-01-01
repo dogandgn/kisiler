@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../*.cs" />
-    <EmbeddedResource Include="../features.bin;../seed.json;../runeshapes.tsv;../price.ico" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../expedition-features.txt" Link="expedition-features.txt" />
+    <EmbeddedResource Include="../features.bin;../seed.json;../runeshapes.tsv;../price.ico;../ExpeditionTree.png" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

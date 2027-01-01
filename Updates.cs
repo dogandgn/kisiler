@@ -34,7 +34,12 @@ sealed record Offer(Package Package,byte[] Manifest);
 static class Updates
 {
     internal const string Site="https://github.com/dogandgn/kisiler";
-    internal const string Current="v1.6.5";
+    internal const string Current="v1.8";
+#if DEBUG
+    internal static string DisplayVersion=>Current[1..]+" · TEST";
+#else
+    internal static string DisplayVersion=>Current[1..];
+#endif
     const string Api="https://api.github.com/repos/dogandgn/kisiler/releases?per_page=30";
     const string Key="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEe1b2O1k+AX+3EUueidCVF6cYgaMxyn1jzoY0qRDeRmcWO93I0AGZpomruP01rUcQpkA1aZImMjNb9NqoTd2NCg==";
     internal const long Limit=192*1024*1024;

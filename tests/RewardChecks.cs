@@ -40,6 +40,19 @@ static class RewardChecks
            vision.ParseReward("12x Never Listed Reward").Info.Name!="Never Listed Reward")
             throw new Exception("Reward type, name, level or unit error");
         if(Vision.Combinations.Length!=324)throw new Exception("Runeshape catalog size");
+        foreach(var combo in Vision.Combinations.Where(c=>c.Kind is "Skill" or "Support" or "Pile")){
+            var text=combo.Kind=="Pile"?combo.Name:combo.Kind+
+                (combo.Name.EndsWith(" (Level 20)")?" Level 20: ":": ")+combo.Name.Split(" (Level")[0];
+            var result=vision.ParseReward(text);
+            if(result.Quantity!=1||result.Info.Title!=combo.Name||result.Info.Kind!=combo.Kind||
+                vision.ParseReward("3x "+text).Quantity!=3)
+                throw new Exception("Missing or replaced multiplier "+text);
+        }
+        if(vision.Reward("Skill Level 19: Repulsion").Quantity!=null||
+            vision.Reward("Support: Unknown Reward").Quantity!=null||
+            vision.Reward("Skill: Concussive Runes").Quantity!=null||
+            vision.Reward("Unknown Pile").Quantity!=null)
+            throw new Exception("Guessed a recipe quantity for the wrong type, level or pile");
         int priced=0;
         foreach(var combo in Vision.Combinations){
             var read=vision.ParseReward(combo.Quantity+"x "+combo.Name);
@@ -75,6 +88,13 @@ static class RewardChecks
             var read=vision.Reward("12× "+quote.Name.Replace('\'','’'));
             if(read!=(key,12))throw new Exception("Catalog label "+quote.Name);
         }
+        foreach(var r in Vision.Combinations.Where(r=>r is {Kind:"Random",Quantity:1})){
+            if(vision.Reward(r.Name)!=(null,1)||vision.Reward("2x "+r.Name)!=(null,2))
+                throw new Exception("Implicit single reward "+r.Name);
+        }
+        if(vision.Reward("Random Currency").Quantity!=null||vision.Reward("Unknown reward").Quantity!=null||
+           vision.Reward("Unique Ring x3")!=(null,3))throw new Exception("Unsafe reward count");
+        Console.WriteLine("PASS single Unique results without a multiplier and explicit quantities");
         if(vision.Reward("2x New Season Relic")!=("Future/new",2)||
            vision.Reward("3x Thaumaturgic Flux (Level 99)").Key!=null||
            vision.Reward("1x Unknown reward").Key!=null||

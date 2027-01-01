@@ -20,6 +20,7 @@ internal static class MouseNotice
         return RegisterRawInputDevices(ref d,1,(uint)Marshal.SizeOf<Device>());
     }
     public static bool Escape()=>GetAsyncKeyState((int)Keys.Escape)<0;
+    public static bool Tab()=>GetAsyncKeyState((int)Keys.Tab)<0;
     public static bool DismissKey()=>Escape() ||
         GetAsyncKeyState((int)Keys.Space)<0 || GetAsyncKeyState((int)Keys.I)<0;
     public static bool Shift()=>GetAsyncKeyState((int)Keys.ShiftKey)<0;

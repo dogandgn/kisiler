@@ -5,6 +5,8 @@ sealed partial class Dashboard
     readonly NotifyIcon tray=new();
     readonly ContextMenuStrip trayMenu=new();
     readonly ToolStripMenuItem trayOpen=new(),trayExit=new();
+    internal bool StartInTray;
+    protected override bool ShowWithoutActivation=>StartInTray;
 
     void LocalizeTray()
     {
@@ -27,7 +29,10 @@ sealed partial class Dashboard
         };
         // Keep a single notification icon registered until the process exits.
         VisibleChanged+=(_,_)=>LocalizeTray();
-        Shown+=(_,_)=>tray.Visible=true;
+        Shown+=(_,_)=>{
+            tray.Visible=true;
+            if(StartInTray){StartInTray=false;Hide();}
+        };
         PlayButton.Click+=(_,_)=>Hide();
         if(restore!=null)timer.Tick+=(_,_)=>{
             if(restore.WaitOne(0))RestoreDashboard();

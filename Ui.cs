@@ -16,7 +16,10 @@ internal static class Ui
     internal static string AlreadyOpen=>English?"KİŞİLER is already running.":"KİŞİLER zaten açık.";
     internal static string TrayOpen=>English?"Open KİŞİLER":"KİŞİLER’i aç";
     internal static string TrayExit=>English?"Exit":"Çıkış";
-    internal static string TrayHint=>English?"KİŞİLER · Running in the background":"KİŞİLER · Arka planda çalışıyor";
+    internal static string TrayHint=>"KİŞİLER "+Updates.Current[1..]+(English?" · Running in the background":" · Arka planda çalışıyor");
+    internal static string OtherVersion=>English?
+        $"Another version of KİŞİLER is running. To open {Updates.Current[1..]}, right-click the KİŞİLER tray icon, choose Exit, then click Retry. Exiting clears the current map. Cancel keeps the session open.":
+        $"KİŞİLER’in farklı bir sürümü çalışıyor. {Updates.Current[1..]} sürümünü açmak için saat yanındaki KİŞİLER simgesine sağ tıkla, Çıkış’ı seç ve Yeniden Dene’ye bas. Çıkış yaparsan mevcut harita kayıtları silinir. Oturumu korumak için İptal’e bas.";
     internal static string Auto=>English?"Auto":"Otomatik";
     internal static string UnitName=>English?"Price currency, ":"Fiyat birimi, ";
     internal static string LeagueName=>English?"Market league, ":"Fiyat ligi, ";

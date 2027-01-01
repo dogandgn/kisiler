@@ -8,7 +8,7 @@ static class TrialChecks
     }
 
     // Build an artificial reward frame so the normal suite needs no player screenshots.
-    static Bitmap Frame(int x,int y)
+    internal static Bitmap Frame(int x,int y)
     {
         var bmp=new Bitmap(1920,1080);
         using var g=Graphics.FromImage(bmp);

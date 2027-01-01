@@ -8,6 +8,8 @@ static class RepaintChecks
     // Capture this process's own test window, after WM_PAINT. DrawToBitmap
     // alone does a fresh print pass and missed the 1.4 stale back-buffer bug.
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] internal static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
     [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h,IntPtr dc);
     [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dest,int x,int y,int w,int h,IntPtr source,int a,int b,int op);
     static readonly string Folder=Path.Combine(Path.GetTempPath(),"Kisiler-ui-"+Guid.NewGuid().ToString("N"));
@@ -104,6 +106,10 @@ static class RepaintChecks
         }
         s.ScanKey.Focus();s.ScanKey.PerformClick();s.CaptureKey(Shortcuts.Current.Clear);
         Inspect(s,prefix+"-collision");s.CaptureKey(Keys.Escape);
+        s.MapKey.PerformClick();s.CaptureKey(Keys.F7);
+        Check(Shortcuts.Current.Map==Keys.F9,"Conflict with scan key");
+        s.ConfirmKey.PerformClick();s.CaptureKey(Keys.Escape);
+        Check(Shortcuts.Current.Confirm==(Keys.Shift|Keys.F9),"Cancel map binding");
         s.EN.PerformClick();s.Lookup=(_,_)=>Task.FromException<Offer?>(new HttpRequestException());
         s.Check.PerformClick();Inspect(s,prefix+"-error");
         var wait=new TaskCompletionSource<Offer?>();
@@ -143,12 +149,346 @@ static class RepaintChecks
         Check(!overlay.Visible,"Stale Expedition overlay");
         Console.WriteLine("PASS real Windows overlay, unpriced and mixed rows, TR/EN, clear");
     }
+    static void HelperViews()
+    {
+        using var app=new Dashboard(true,new Prices(Folder));
+        Show(app);app.Fit(96,new(1920,1032));app.Turkish.PerformClick();
+        var toggle=app.ExpeditionHelp;
+        Check(!toggle.Checked,"Helper must start off");
+        foreach(bool on in new[]{false,true}){
+            toggle.Checked=on;
+            app.League.Focus();
+            foreach(int width in new[]{466,372}){
+                app.LayoutUI(width);Repaint(app);
+                Inspect(app,$"helper-{(on?"on":"off")}-{width}",true);
+            }
+        }
+        app.English.PerformClick();Repaint(app);Inspect(app,"helper-en-372",true);
+        Check(toggle.StateLabel=="Active","English on text");
+        app.LayoutUI();app.Turkish.PerformClick();
+        // Keep the test control clear of widgets near the screen edges.
+        var work=Screen.FromControl(app).WorkingArea;
+        app.Location=new(work.Left+(work.Width-app.Width)/2,work.Top+(work.Height-app.Height)/2);
+        app.TopMost=true;app.BringToFront();Repaint(app);Game.DwmFlush();
+        Check(app.SelectNextControl(app.Units.Last(),true,true,true,false)&&toggle.Focused,"Tab order to helper");
+        // Dispatch to this isolated control only. Never send input to the desktop.
+        void Key(Keys code){
+            var key=Message.Create(toggle.Handle,0x100,(IntPtr)code,IntPtr.Zero);
+            if(!toggle.PreProcessMessage(ref key)){
+                SendMessage(toggle.Handle,0x100,(IntPtr)code,IntPtr.Zero);
+                SendMessage(toggle.Handle,0x101,(IntPtr)code,IntPtr.Zero);
+            }
+            Application.DoEvents();
+        }
+        Repaint(app);Inspect(app,"helper-focus",true);
+        Key(Keys.Space);
+        Check(!toggle.Checked&&toggle.StateLabel=="Kapalı","Space did not turn helper off");
+        Key(Keys.Enter);
+        Check(toggle.Checked&&toggle.StateLabel=="Aktif","Enter did not turn helper on");
+        Key(Keys.Escape);
+        Check(toggle.Checked,"Esc changed helper preference");
+        toggle.AccessibilityObject.DoDefaultAction();
+        Check(!toggle.Checked&&toggle.AccessibleDescription!.StartsWith("Kapalı"),"Accessible toggle off");
+        app.English.PerformClick();
+        Check(toggle.StateLabel=="Off"&&toggle.AccessibleDescription!.StartsWith("Off"),"English off text");
+        toggle.AccessibilityObject.DoDefaultAction();
+        Check(toggle.Checked,"Accessible toggle on");
+        app.Turkish.PerformClick();
+        Check(app.SelectNextControl(toggle,true,true,true,false)&&app.Search.Focused,"Tab order to search");
+        void ClickAt(int x){
+            // WinForms rejects mouse-up when another window covers the control.
+            // Keep only this isolated test form above other windows for the two clicks.
+            var point=toggle.PointToScreen(new(x,toggle.Height/2));
+            if(WindowFromPoint(point)!=toggle.Handle){
+                app.TopMost=true;Application.DoEvents();Game.DwmFlush();
+                Check(WindowFromPoint(point)==toggle.Handle,"Helper test target is occluded");
+            }
+            var location=(IntPtr)((toggle.Height/2<<16)|x);
+            SendMessage(toggle.Handle,0x201,1,location);
+            SendMessage(toggle.Handle,0x202,0,location);
+            Application.DoEvents();
+        }
+        ClickAt(toggle.Width-25);
+        Check(!toggle.Checked,"Click on helper status did not turn it off");
+        ClickAt(28);
+        app.TopMost=false;
+        Check(toggle.Checked,"Click on helper label did not turn it on");
+        Console.WriteLine("PASS helper Tab, Space, Enter, Escape, accessibility and both click targets");
+        toggle.Focus();
+        var saved=app.data;
+        app.Busy=true;Repaint(app);Inspect(app,"helper-loading",true);
+        app.Busy=false;app.data=Book.Empty(saved.League);Repaint(app);Inspect(app,"helper-empty",true);
+        app.Offline=true;Repaint(app);Inspect(app,"helper-error",true);
+        app.Offline=false;app.data=saved;Repaint(app);Inspect(app,"helper-recovered",true);
+        Check(toggle.Checked,"Lost helper while refreshing prices");
+        app.Close();
+        Console.WriteLine($"PASS helper states, {frames} frames and {buttons} controls");
+    }
     [STAThread] static void Main(string[] args)
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        if(args is ["--planner-window",_]){
+            output=Directory.CreateDirectory(args[1]).FullName;
+            FarmChecks.PlannerWindow(Folder,(f,name)=>{Repaint(f);Game.DwmFlush();using var img=Actual(f);Save(img,name);});
+            return;
+        }
+        if(args is ["--farm",_]){
+            output=Directory.CreateDirectory(args[1]).FullName;
+            void RunFarm(object? sender,EventArgs ev){
+                Application.Idle-=RunFarm;
+                try{FarmChecks.Run(Folder,(f,name)=>{Repaint(f);Game.DwmFlush();using var img=Actual(f);Save(img,name);});}
+                finally{Application.ExitThread();}
+            }
+            Application.Idle+=RunFarm;Application.Run();return;
+        }
+        if(args is ["--route"]){
+            ExpeditionChecks.State();
+            FieldChecks.Run();
+            ExpeditionChecks.RouteRefinement();
+            return;
+        }
+        if(args is ["--terrain", ..]){
+            TerrainChecks.Run(args[1..]);return;
+        }
+        if(args is ["--field",_,_]){
+            using var icon=new Bitmap(args[1]);
+            var text=FieldReader.Read(icon);
+            Console.WriteLine("Tooltip "+text);
+            if(FieldNote.Parse(default,text) is not {Kind:FieldKind.Artifacts,Percent:25,MonsterWeight:0,ChestWeight:0}||!FieldNote.Danger(text).Contains("100"))
+                throw new Exception("Artifact or risk misread");
+            using(var dim=new Bitmap(icon)){
+                for(int y=0;y<dim.Height;y++)
+                for(int x=0;x<dim.Width;x++){
+                    var c=dim.GetPixel(x,y);
+                    if(c.B>c.G+45&&c.B>c.R+35)
+                        dim.SetPixel(x,y,Color.FromArgb(c.R/3,c.G/3,c.B/2));
+                }
+                var note=FieldNote.Parse(default,FieldReader.Read(dim));
+                Console.WriteLine("Faint penalty "+note.Text);
+                if(note is not {Kind:FieldKind.Artifacts,Percent:25,Risks:BuildRisk.Extra})
+                    throw new Exception("Faint penalty lost next to bright reward");
+            }
+            using var map=new Bitmap(args[2]);
+            var panel=new Vision(map).ReadFieldPanel(map);
+            Console.WriteLine("Map "+panel);
+            if(FieldNote.Parse(default,panel).Kind!=FieldKind.Radius)throw new Exception("Derrick");
+            using(var replay=new Bitmap(map.Width,map.Height)){
+                using(var g=Graphics.FromImage(replay)){
+                    g.Clear(Color.FromArgb(115,90,63));
+                    g.DrawImageUnscaled(icon,600,360);
+                }
+                var field=new Vision(replay).ReadFieldPanel(replay);
+                Console.WriteLine("Solo panel "+field);
+                if(FieldNote.Parse(default,field) is not {Kind:FieldKind.Artifacts,Percent:25}||!FieldNote.Danger(field).Contains("100"))
+                    throw new Exception("Damage confused with Artifact quantity on full screen");
+            }
+            FieldChecks.Run();
+            Console.WriteLine("PASS 25% Artifact vs 100% risk, Oil Derrick, loot, XP, same blast, cave, danger, manual edit and persistence");
+            return;
+        }
+        if(args is ["--scorched",_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            void RunCay(object? sender,EventArgs ev){
+                Application.Idle-=RunCay;
+                try{Dashboard.TestCay(Folder,args[1],args[2],args[3],(form,name)=>{
+                    Repaint(form);Game.DwmFlush();using var img=Actual(form);Save(img,name);
+                });}finally{Application.ExitThread();}
+            }
+            Application.Idle+=RunCay;Application.Run();return;
+        }
+        if(args is ["--unique-book",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            void RunUnique(object? sender,EventArgs ev){
+                Application.Idle-=RunUnique;
+                try{Dashboard.TestUniqueBook(Folder,args[1],args[2],(form,name)=>{
+                    Repaint(form);Game.DwmFlush();using var img=Actual(form);Save(img,name);
+                });}finally{Application.ExitThread();}
+            }
+            Application.Idle+=RunUnique;Application.Run();return;
+        }
+        if(args is ["--cluster",_,_,_] or ["--cluster",_,_,_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            void RunCluster(object? sender,EventArgs ev){
+                Application.Idle-=RunCluster;
+                try{Dashboard.TestCluster(Folder,args[1],File.ReadAllLines(args[2]),(form,name)=>{
+                    Repaint(form);Game.DwmFlush();using var img=Actual(form);Save(img,name);
+                },args.Length==6?args[4]:null,args.Length==6?args[5]:null);}finally{Application.ExitThread();}
+            }
+            Application.Idle+=RunCluster;Application.Run();return;
+        }
+        if(args is ["--desk",_,_,_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            void CaptureDesk(Form form,string name){
+                Repaint(form);Game.DwmFlush();
+                using var image=Actual(form);Save(image,name);
+                if(form is DigOverlay {RouteOnly:true,VisiblePlan:{} plan} overlay){
+                    var pixels=Pixels(image);
+                    var points=overlay.Trail.Concat(plan.Steps.Select(s=>s.Center)).ToArray();
+                    for(int i=0;i<points.Length;i++){
+                        var p=Point.Add(points[i],(Size)overlay.ShownOffset);
+                        int color=i<overlay.Trail.Count?0x7ebdff:(i==overlay.Trail.Count?Style.Gold:Style.Mint).ToArgb()&0xffffff;
+                        int found=0;
+                        for(int y=Math.Max(0,p.Y-24);y<=Math.Min(image.Height-1,p.Y+24);y++)
+                        for(int x=Math.Max(0,p.X-32);x<=Math.Min(image.Width-1,p.X+32);x++)
+                            if((pixels[y*image.Width+x]&0xffffff)==color)found++;
+                        Check(found>=12,name+" missing ring "+(i+1));
+                    }
+                    var map=overlay.AnchorMap!;
+                    var read=new Vision(image).ReadCurrent(map,true,map.Remaining);
+                    Check(map.OffsetTo(read)==overlay.ShownOffset&&read.Remaining==map.Remaining,name+" hid anchors or counter");
+                }
+                var all=form.Controls.Cast<Control>().Where(c=>c.Visible).ToArray();
+                foreach(var child in all){
+                    Check(form.ClientRectangle.Contains(child.Bounds),name+" outside "+child.Name);
+                    Check(!all.Any(other=>other!=child&&other is not ExpeditionCanvas&&child is not ExpeditionCanvas&&
+                        other.Bounds.IntersectsWith(child.Bounds)),name+" overlap "+child.Name+" "+child.Bounds+" "+string.Join(',',all.Where(c=>c!=child&&child.Bounds.IntersectsWith(c.Bounds)).Select(c=>c.Name)));
+                }
+            }
+            void RunDesk(object? sender,EventArgs args0){
+                Application.Idle-=RunDesk;
+                try{Dashboard.TestDesk(Folder,File.ReadAllLines(args[1]),args[2],args[3],File.ReadAllLines(args[5]),args[6],CaptureDesk);}
+                finally{Application.ExitThread();}
+            }
+            Application.Idle+=RunDesk;
+            Application.Run();
+            return;
+        }
+        if(args is ["--motion",_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            ExpeditionChecks.Motion(Folder,args[1],args[2],args[3],(overlay,name)=>{
+                using var frame=Actual(overlay);Save(frame,name);
+                if(overlay.VisiblePlan is {} guide){
+                    var pixels=Pixels(frame);
+                    int[] tints=[Style.Gold.ToArgb()&0xffffff,Style.Mint.ToArgb()&0xffffff];
+                    for(int i=0;i<guide.Steps.Length;i++){
+                        var p=guide.Steps[i].Center;
+                        int count=0;
+                        for(int y=p.Y-22;y<=p.Y+22;y++)for(int x=p.X-32;x<=p.X+32;x++)
+                            if((pixels[y*frame.Width+x]&0xffffff)==tints[i==0?0:1])count++;
+                        Check(count>=15,"Missing painted circle "+(13+i));
+                    }
+                }
+            });
+            return;
+        }
+        if(args is ["--visibility",_,_,_,_,_,_]){
+            ExpeditionChecks.Visibility(args[1..]);return;
+        }
+        if(args is ["--trigger",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            ExpeditionChecks.Trigger(args[1],args[2],(overlay,name)=>{
+                using var frame=Actual(overlay);Save(frame,name);
+                ExpeditionChecks.CheckLush(new Vision(frame).ReadDig(survey:true),name+" overlay",new(671,-12));
+            });
+            return;
+        }
+        if(args is ["--overlap",_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            ExpeditionChecks.RedOverlap(args[1],args[2],args[3],(overlay,name)=>{
+                using var frame=Actual(overlay);Save(frame,name);
+                var painted=new Vision(frame).ReadDig(survey:true);
+                if(name=="fresh")ExpeditionChecks.CheckLush(painted,"Red overlap review");
+                else Check(painted.Remaining==15&&painted.Of(Landmark.Remnant).Any(m=>DigFrame.Distance(m.P,new(678,621))<3),
+                    "Painted overlay hid the counter or R14");
+            });
+            return;
+        }
+        if(args is ["--lush",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            var clipped=Path.Combine(output,"left-edge.png");
+            ExpeditionChecks.Lush(args[1],args[2],clipped,(overlay,name)=>{
+                using var frame=Actual(overlay);Save(frame,name);
+                ExpeditionChecks.CheckLush(new Vision(frame).ReadDig(survey:true),name+" overlay");
+            });
+            Dashboard.TestExpedition(Folder,[args[1],args[2],clipped]);
+            return;
+        }
+        if(args is ["--scaled",..]){
+            ExpeditionChecks.Scaled(args[1..]);return;
+        }
+        if(args is ["--helper",_]){
+            output=Directory.CreateDirectory(args[1]).FullName;
+            HelperViews();return;
+        }
+        if(args.Length is >=1 and <=3&&args[0]=="--live-dig"){
+            if(args.Length==3)output=Directory.CreateDirectory(args[2]).FullName;
+            ExpeditionChecks.CheckForeground(args.ElementAtOrDefault(1),
+                output==null?null:(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        void CheckSiteOverlay(DigOverlay overlay,string label){
+            using var drawn=Actual(overlay);Save(drawn,label);
+            if(drawn.Height!=1079||overlay.Stage!=DigStage.Route)return;
+            using var raw=new Bitmap(args[1]);
+            var before=new Vision(raw).ReadDig();
+            if(before.NeedsChoice)before=before.SelectSite(before.Triggers()[label.StartsWith('A')?0:1]);
+            var after=new Vision(drawn).ReadCurrent(before with{Regular=true},true,before.Remaining);
+            Check(before.OffsetTo(after)==Point.Empty&&after.Of(Landmark.Detonator).Length==1&&
+                after.Of(Landmark.Remnant).Length==4&&after.Remaining==5,"Overlay obscured the map "+label);
+            Console.WriteLine("PASS "+label+" painted frame retained all anchors and counter");
+        }
+        if(args is ["--sites",_,_,_] or ["--sites",_,_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            ExpeditionChecks.Sites(args[1],args[2],CheckSiteOverlay);
+            Dashboard.TestExpedition(Folder,[args[1],args[2]],siteBook:args.ElementAtOrDefault(4));
+            return;
+        }
+        if(args is ["--regular",_,_]){
+            output=Directory.CreateDirectory(args[2]).FullName;
+            ExpeditionChecks.Regular(args[1],CheckSiteOverlay);
+            Dashboard.TestExpedition(Folder,[args[1]]);
+            return;
+        }
+        if(args is ["--trail",_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            ExpeditionChecks.Trail(File.ReadAllLines(args[1]),File.ReadAllLines(args[2]),args[3],
+                (overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--timing",_,_]){
+            ExpeditionChecks.Timing(File.ReadAllLines(args[1]),args[2]);return;
+        }
+        if(args is ["--rematch",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            ExpeditionChecks.Rematch(File.ReadAllLines(args[1]),args[2],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        ExpeditionChecks.State();
+        if(args is ["--auto-books",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            Dashboard.TestExpedition(Folder,[..File.ReadAllLines(args[1]),args[2]],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--pair",_,_]){
+            output=Directory.CreateDirectory(args[2]).FullName;
+            Dashboard.TestExpedition(Folder,File.ReadAllLines(args[1]),(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--books",_,_]){
+            output=Directory.CreateDirectory(args[2]).FullName;
+            ExpeditionChecks.Books(args[1],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--charges",_,_,_,_] or ["--charges",_,_,_,_,_,_]){
+            output=Directory.CreateDirectory(args[4]).FullName;
+            Dashboard.TestExpedition(Folder,[args[1],args[2],File.ReadLines(args[3]).First(),..args.Skip(5)],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--atlas",_,_,_]){
+            output=Directory.CreateDirectory(args[3]).FullName;
+            ExpeditionAtlasChecks.Run(args[1],args[2],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);});
+            return;
+        }
+        if(args is ["--dig",_,_] or ["--dig",_,_,"--market"]){
+            output=Directory.CreateDirectory(args[2]).FullName;
+            ExpeditionChecks.Read(args[1],(overlay,name)=>{using var frame=Actual(overlay);Save(frame,name);},args.Length==4);
+            Dashboard.TestExpedition(Folder,File.ReadAllLines(args[1]));
+            return;
+        }
         RewardChecks.Run();
+        ExpeditionChecks.RouteRefinement();
         if(args.Length>0)output=Directory.CreateDirectory(args[0]).FullName;
         TrialChecks.Run();
         Dashboard.CheckTray(Folder);
@@ -161,6 +501,28 @@ static class RepaintChecks
         Check(UpdateInstall.SupportedName("HoverPrice.exe")&&UpdateInstall.SupportedName("KİŞİLER.exe")
             &&!UpdateInstall.SupportedName("../KİŞİLER.exe"),"updater target names");
         ScreenshotChecks.Run(app);
+        Check(!app.ExpeditionHelp.Checked,"Expedition enabled by default");
+        app.ExpeditionHelp.Focus();
+        app.ExpeditionHelp.Checked=true;
+        app.Fit(96,new(1920,1032));Repaint(app);Inspect(app,"helper",true);
+        app.LayoutUI(372);Repaint(app);Inspect(app,"helper-narrow",true);
+        var legacyHelper=Path.Combine(Folder,"expedition.txt");
+        Check(!File.Exists(legacyHelper),"Enabling a helper persisted the session flag");
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(legacyHelper,"1");
+        using(var again=new Dashboard(true,new Prices(Folder))){
+            Check(!again.ExpeditionHelp.Checked&&!again.UseDesk&&again.ExpeditionHelp.StateLabel=="Kapalı",
+                "Legacy helper preference enabled a new session");
+            Check(app.ExpeditionHelp.Checked,"Starting a new session changed an existing one");
+        }
+        Console.WriteLine("PASS helper off after restart despite old saved preference");
+        app.ExpeditionHelp.Checked=false;app.LayoutUI();app.League.Focus();
+        var custom=new Shortcuts(Keys.F6,Keys.F8,Keys.F10,Keys.Shift|Keys.F10);
+        Check(custom.Save(Folder)&&Shortcuts.Load(Folder)==custom,"Key round trip");
+        File.WriteAllText(Path.Combine(Folder,"shortcuts.json"),"{\"Scan\":120,\"Clear\":119}");
+        var legacy=Shortcuts.Load(Folder);
+        Check(legacy.Scan==Keys.F9&&legacy.Clear==Keys.F8&&legacy.Distinct,"Legacy conflict");
+        Check(new Shortcuts().Save(Folder),"Restore test defaults");
         foreach(var (dpi,area) in new[]{(96,new Size(1920,1032)),(120,new Size(1920,1032)),
             (144,new Size(1920,1032)),(168,new Size(2560,1392)),(192,new Size(3840,2100)),
             (96,new Size(1366,720)),(144,new Size(1280,680))}){
@@ -180,7 +542,16 @@ static class RepaintChecks
             Settings(app,dpi,work,name);
             foreach(bool en in new[]{true,false}){
                 Ui.English=en;
-                var sample=new Package("v1.6",52000000,"","","Improved item recognition\nNew controls","Eşya tanıma iyileştirildi.\nYeni kontroller eklendi.");
+                var sample=new Package("v1.9",58000000,"","",
+                    Environment.GetEnvironmentVariable("KISILER_NOTES_EN")??"Improved item recognition\nNew controls",
+                    Environment.GetEnvironmentVariable("KISILER_NOTES_TR")??"Eşya tanıma iyileştirildi.\nYeni kontroller eklendi.");
+                using(var surface=new Bitmap(400,100))
+                using(var graphics=Graphics.FromImage(surface))
+                using(var font=Style.Font(14))
+                using(var format=new StringFormat{FormatFlags=StringFormatFlags.LineLimit}){
+                    graphics.MeasureString(sample.Notes,font,new SizeF(362,92),format,out int fit,out _);
+                    Check(fit==sample.Notes.Length,"Release notes clipped");
+                }
                 using var p=new UpdatePrompt(new Offer(sample,[]),false);Show(p);p.Fit(dpi,work);
                 foreach(Control c in p.Controls){c.Focus();c.Refresh();Inspect(p,name+"-prompt"+en,c.TabIndex==1);}
                 p.Close();

@@ -70,10 +70,26 @@ internal static class Game
 // The preview tests supply an isolated window, without touching the user's desktop.
 internal class ScreenshotSource
 {
+    internal virtual bool DismissRequested()=>MouseNotice.DismissKey();
+    internal virtual bool TabDown()=>MouseNotice.Tab();
+    internal virtual Point Pointer()=>Cursor.Position;
     internal virtual IntPtr Find()=>Game.FindVisible();
     internal virtual void Activate(IntPtr h)=>Game.BringForward(h);
     internal virtual IntPtr Focused()=>Game.Focused();
     internal virtual Bitmap Read(IntPtr h,Rectangle bounds)=>Game.CaptureOnce(h,bounds);
+    // The route needs frequent translation updates, not frequent full-screen scans.
+    internal virtual Bitmap ReadRegion(IntPtr h,Rectangle bounds,Rectangle region)
+    {
+        if(h==0||Focused()!=h||Game.Bounds(h)!=bounds||!new Rectangle(Point.Empty,bounds.Size).Contains(region))
+            throw new InvalidOperationException();
+        var bitmap=new Bitmap(region.Width,region.Height);
+        try{
+            using var g=Graphics.FromImage(bitmap);
+            g.CopyFromScreen(Point.Add(bounds.Location,(Size)region.Location),Point.Empty,region.Size,CopyPixelOperation.SourceCopy);
+            if(Focused()!=h||Game.Bounds(h)!=bounds)throw new InvalidOperationException();
+            return bitmap;
+        }catch{bitmap.Dispose();throw;}
+    }
 }
 
 sealed class OverlaySession

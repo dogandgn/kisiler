@@ -1,8 +1,11 @@
 using System.Text.Json;
 namespace Kisiler;
 
-internal sealed record Shortcuts(Keys Scan=Keys.F7,Keys Clear=Keys.F8)
+internal sealed record Shortcuts(Keys Scan=Keys.F7,Keys Clear=Keys.F8,Keys Map=Keys.F9,Keys Confirm=Keys.Shift|Keys.F9)
 {
+    internal string MapName=>Name(Map);
+    internal string ConfirmName=>Name(Confirm);
+    internal bool Distinct=>new[]{Scan,Clear,Map,Confirm}.Distinct().Count()==4;
     internal static Shortcuts Current { get; set; }=new();
     internal static string Expand(string s)=>s.Replace("{scan}",Current.ScanName).Replace("{clear}",Current.ClearName);
     internal string ScanName=>Name(Scan);
@@ -37,7 +40,13 @@ internal sealed record Shortcuts(Keys Scan=Keys.F7,Keys Clear=Keys.F8)
     {
         try{
             var s=JsonSerializer.Deserialize<Shortcuts>(File.ReadAllBytes(Path.Combine(folder,"shortcuts.json")));
-            if(s!=null&&s.Scan!=s.Clear&&Valid(s.Scan)&&Valid(s.Clear))return s;
+            if(s!=null&&s.Scan!=s.Clear&&Valid(s.Scan)&&Valid(s.Clear)){
+                // Preserve custom scan/clear keys from pre-1.7 installations.
+                var free=new[]{Keys.F9,Keys.Shift|Keys.F9,Keys.Control|Keys.F9,Keys.Control|Keys.Shift|Keys.F9};
+                if(!Valid(s.Map)||s.Map==s.Scan||s.Map==s.Clear)s=s with{Map=free.First(k=>k!=s.Scan&&k!=s.Clear)};
+                if(!Valid(s.Confirm)||!s.Distinct)s=s with{Confirm=free.First(k=>k!=s.Scan&&k!=s.Clear&&k!=s.Map)};
+                return s;
+            }
         }catch{}
         return new();
     }
@@ -54,29 +63,36 @@ internal sealed record Shortcuts(Keys Scan=Keys.F7,Keys Clear=Keys.F8)
 
 sealed partial class UpdateSettings
 {
-    internal ActionButton ScanKey=null!,ClearKey=null!,ResetKeys=null!;
+    internal ActionButton ScanKey=null!,ClearKey=null!,MapKey=null!,ConfirmKey=null!,ResetKeys=null!;
     ActionButton? listening;
     void SetupShortcuts()
     {
         KeyPreview=true;
         ScanKey=Put(new ActionButton(""),24,181,(W-56)/2,34);
         ClearKey=Put(new ActionButton(""),W/2+4,181,(W-56)/2,34);
+        MapKey=Put(new ActionButton(""),24,245,(W-56)/2,34);
+        ConfirmKey=Put(new ActionButton(""),W/2+4,245,(W-56)/2,34);
+        MapKey.Click+=(_,_)=>ListenFor(MapKey);
+        ConfirmKey.Click+=(_,_)=>ListenFor(ConfirmKey);
         ResetKeys=Put(new ActionButton(""),W-158,128,134,28);
         ScanKey.Click+=(_,_)=>ListenFor(ScanKey);
         ClearKey.Click+=(_,_)=>ListenFor(ClearKey);
         ResetKeys.Click+=(_,_)=>StoreKeys(new());
-        foreach(var btn in new[]{ScanKey,ClearKey})
+        foreach(var btn in new[]{ScanKey,ClearKey,MapKey,ConfirmKey})
             btn.LostFocus+=(_,_)=>{if(listening==btn)ListenFor(null);};
         Deactivate+=(_,_)=>{if(listening!=null)ListenFor(null);};
     }
     void RefreshKeys()
     {
         Caption(ResetKeys,T("Varsayılanlar","Reset keys"));
-        foreach(var btn in new[]{ScanKey,ClearKey}){
-            bool scan=btn==ScanKey;
+        foreach(var (btn,name,action) in new[]{
+            (ScanKey,Shortcuts.Current.ScanName,T("Tara","Scan")),
+            (ClearKey,Shortcuts.Current.ClearName,T("Temizle","Clear")),
+            (MapKey,Shortcuts.Current.MapName,T("Harita tara","Scan map")),
+            (ConfirmKey,Shortcuts.Current.ConfirmName,T("Haritayı onayla","Confirm map"))}){
             btn.Primary=listening==btn;
-            btn.Text=btn.Primary?T("Tuşa bas…","Press a key…"):scan?Shortcuts.Current.ScanName:Shortcuts.Current.ClearName;
-            btn.AccessibleName=(scan?T("Tara","Scan"):T("Temizle","Clear"))+" · "+btn.Text;
+            btn.Text=btn.Primary?T("Tuşa bas…","Press a key…"):name;
+            btn.AccessibleName=action+" · "+btn.Text;
             btn.Invalidate();
         }
     }
@@ -98,9 +114,11 @@ sealed partial class UpdateSettings
         Keys code=data&Keys.KeyCode;
         if(code is Keys.ControlKey or Keys.ShiftKey or Keys.Menu or Keys.LWin or Keys.RWin)return true;
         if(code==Keys.Escape){ListenFor(null);return true;}
-        var next=listening==ScanKey?Shortcuts.Current with{Scan=data}:Shortcuts.Current with{Clear=data};
+        var next=listening==ScanKey?Shortcuts.Current with{Scan=data}:
+            listening==ClearKey?Shortcuts.Current with{Clear=data}:
+            listening==MapKey?Shortcuts.Current with{Map=data}:Shortcuts.Current with{Confirm=data};
         if(!Shortcuts.Valid(data))message=new("Bu tuş kullanılamaz. Başka bir tuş seç.","Reserved key. Choose another shortcut.");
-        else if(next.Scan==next.Clear)message=new("Bu tuş diğer işleme atanmış.","That shortcut is assigned to the other action.");
+        else if(!next.Distinct)message=new("Bu tuş diğer işleme atanmış.","That shortcut is assigned to another action.");
         else if(!Game.Register(Handle,0x3801,data))message=new("Bu kısayol kullanımda. Başka bir tuş seç.","Shortcut in use. Try another one.");
         else{
             Game.UnregisterHotKey(Handle,0x3801);

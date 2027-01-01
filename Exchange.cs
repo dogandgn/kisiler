@@ -92,7 +92,7 @@ sealed partial class Vision
     internal static int RewardWidth(Rectangle box)=>
         (int)Math.Ceiling(box.Width*(double)LabelHeight(box,true)/box.Height);
 
-    string[] Labels(List<Rectangle> boxes,bool parchment=false,int? retryHeight=null)
+    string[] Labels(List<Rectangle> boxes,bool parchment=false,int? retryHeight=null,bool mapTitle=false)
     {
         string[] ret=new string[boxes.Count];Array.Fill(ret,"");
         if(boxes.Count==0)return ret;
@@ -102,7 +102,7 @@ sealed partial class Vision
                 ??OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault();
             if(ocr==null)return ret;
             const int margins=42;
-            int width=parchment?boxes.Max(b=>retryHeight is int h?(int)Math.Ceiling(b.Width*(double)h/b.Height):RewardWidth(b))+margins:420;
+            int width=parchment||mapTitle?boxes.Max(b=>retryHeight is int h?(int)Math.Ceiling(b.Width*(double)h/b.Height):RewardWidth(b))+margins:420;
             const int line=110;
             for(int offset=0;offset<boxes.Count;offset+=24)
             {
@@ -120,7 +120,11 @@ sealed partial class Vision
                         int u=b.Left+(parchment?0:b.Height)+(int)(x*f);
                         if(u>=b.Right-(parchment?0:1))break;
                         var p=rgb[(b.Top+(int)(y*f))*W+u];
-                        if(parchment)
+                        if(mapTitle){
+                            if((p>>16&255)>G(p)+28&&G(p)>(p&255)+30)
+                                buffer[(line*r+12+y)*width+x+17]=(byte)Math.Clamp(315-G(p)*4,0,255);
+                        }
+                        else if(parchment)
                             buffer[(line*r+12+y)*width+x+17]=(byte)Math.Clamp(retryHeight.HasValue?(G(p)-65)*2.8:(G(p)-35)*2.4,0,255);
                         else if(b.Height<37)
                         {
